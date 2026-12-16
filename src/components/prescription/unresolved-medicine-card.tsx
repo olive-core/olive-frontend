@@ -19,7 +19,7 @@ export default function UnresolvedMedicineCard({ heardAs, onResolve, onDismiss }
                     <AudioLines className="size-5 shrink-0 text-amber-500 mt-0.5" />
                     <div className="min-w-0">
                         <p className="text-sm text-slate-700">
-                            I heard something like <span className="font-semibold text-slate-900">“{heardAs}”</span>, but couldn’t quite catch it.
+                            Couldn’t match <span className="font-semibold text-slate-900">“{heardAs}”</span> to a medicine.
                         </p>
                         <Button
                             variant="outline"
