@@ -1,4 +1,4 @@
-import type { ChiefComplaintType, DiagnosisType, InvestigationType, ItemSource, MeedicineType, HistoryType, NoteImageType, PrescriptionResponseType, VitalSourceType, VitalsType, FollowUpType } from "@/types/prescription";
+import type { ChiefComplaintType, ClinicalAlertType, DiagnosisType, InvestigationType, ItemSource, MeedicineType, HistoryType, NoteImageType, PrescriptionResponseType, VitalSourceType, VitalsType, FollowUpType } from "@/types/prescription";
 import { noteImagesForSubmit } from "@/lib/note-images";
 import { hasAnyVital, vitalsForSubmit } from "@/lib/vitals";
 import { composeDose, parseDuration } from "@/lib/rx-compose";
@@ -146,6 +146,7 @@ export interface PrescriptionStoreType {
     medicine: MeedicineType[];
     unresolvedMedicines: string[];
     suggestions: Suggestions;
+    alerts: ClinicalAlertType[];
     advice: string[];
     summary: string;
     vitalSources: Record<string, VitalSourceType>;
@@ -163,7 +164,7 @@ export interface PrescriptionStoreType {
     setGenerating: (value: boolean) => void;
     setPartialData: (data: Pick<PrescriptionResponseType, 'chief_complaints' | 'history' | 'summary' | 'safety_net' | 'diagnoses' | 'vitals' | 'vital_sources' | 'follow_up'>) => void;
     applyScribeData: (data: Pick<PrescriptionResponseType, 'chief_complaints' | 'history' | 'summary' | 'safety_net' | 'vitals' | 'vital_sources' | 'follow_up' | 'advice'>) => void;
-    applyDecideData: (data: Pick<PrescriptionResponseType, 'diagnoses' | 'medicines' | 'investigations' | 'unresolved_mentions'>) => void;
+    applyDecideData: (data: Pick<PrescriptionResponseType, 'diagnoses' | 'medicines' | 'investigations' | 'unresolved_mentions' | 'alerts'>) => void;
     getInitialPrescription: (data: PrescriptionResponseType) => Promise<void>;
     applyMemory: (memoryName: string, body: MemoryBody, sections?: MemorySectionKey[]) => void;
     undoMemorySection: (section: MemorySectionKey) => void;
@@ -225,6 +226,9 @@ export interface PrescriptionStoreType {
     acceptSuggestedMedicine: (index: number, medicine: MeedicineType) => void;
     dismissSuggestion: (section: SuggestionSection, index: number) => void;
 
+    // alert methods
+    dismissAlert: (index: number) => void;
+
     resetStore: () => void;
 }
 
@@ -251,6 +255,7 @@ export const createPrescriptionStore = () => create<PrescriptionStoreType>(
             medicine: [],
             unresolvedMedicines: [],
             suggestions: NO_SUGGESTIONS,
+            alerts: [],
             advice: [],
 
             appliedMemories: {},
@@ -275,6 +280,7 @@ export const createPrescriptionStore = () => create<PrescriptionStoreType>(
                 medicine: [],
                 unresolvedMedicines: [],
                 suggestions: NO_SUGGESTIONS,
+                alerts: [],
                 advice: [],
                 appliedMemories: {},
             }),
@@ -325,6 +331,7 @@ export const createPrescriptionStore = () => create<PrescriptionStoreType>(
                 const investigations = mapGeneratedInvestigations(data.investigations);
                 set({
                     unresolvedMedicines: data.unresolved_mentions ?? [],
+                    alerts: data.alerts ?? [],
                     suggestions: {
                         diagnosis: diagnoses.filter(isSuggestion),
                         investigation: investigations.filter(isSuggestion),
@@ -349,6 +356,7 @@ export const createPrescriptionStore = () => create<PrescriptionStoreType>(
                     safetyNet: data.safety_net ?? [],
                     vitals: data.vitals ?? {},
                     unresolvedMedicines: data.unresolved_mentions ?? [],
+                    alerts: data.alerts ?? [],
                     suggestions: {
                         diagnosis: diagnoses.filter(isSuggestion),
                         investigation: investigations.filter(isSuggestion),
@@ -583,6 +591,8 @@ export const createPrescriptionStore = () => create<PrescriptionStoreType>(
             dismissSuggestion: (section, index) => set((state) => ({
                 suggestions: { ...state.suggestions, [section]: without(state.suggestions[section], index) },
             })),
+
+            dismissAlert: (index) => set((state) => ({ alerts: without(state.alerts, index) })),
 
             dismissUnresolvedMedicine: (index) => set((state) => ({
                 unresolvedMedicines: state.unresolvedMedicines.filter((_, i) => i !== index),

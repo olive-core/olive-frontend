@@ -44,7 +44,7 @@ export type AriseScribePayload = Pick<
 
 export type AriseDecidePayload = Pick<
     PrescriptionResponseType,
-    'diagnoses' | 'medicines' | 'investigations' | 'unresolved_mentions'
+    'diagnoses' | 'medicines' | 'investigations' | 'unresolved_mentions' | 'alerts'
 >;
 
 export type AriseStreamHandlers = {

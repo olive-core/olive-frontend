@@ -6,6 +6,8 @@ interface PrescriptionPaperProps {
     header:       ReactNode;
     patientStrip: ReactNode;
     vitalsBar?:   ReactNode;
+    /** Copilot's warnings for the doctor; editor only, never part of the printed sheet. */
+    alerts?:      ReactNode;
     leftColumn:   ReactNode;
     rightColumn:  ReactNode;
     /** The printed prescription's own footer (other chambers + Olive mark). */
@@ -14,7 +16,7 @@ interface PrescriptionPaperProps {
     footer?:      ReactNode;
 }
 
-export default function PrescriptionPaper({ header, patientStrip, vitalsBar, leftColumn, rightColumn, paperFooter, footer }: PrescriptionPaperProps) {
+export default function PrescriptionPaper({ header, patientStrip, vitalsBar, alerts, leftColumn, rightColumn, paperFooter, footer }: PrescriptionPaperProps) {
     return (
         // overflow-visible below `sm`: an `overflow-hidden` ancestor makes itself the scroll
         // container for anything sticky inside it, which pinned the action bar to the bottom
@@ -25,6 +27,7 @@ export default function PrescriptionPaper({ header, patientStrip, vitalsBar, lef
                 {header}
                 {patientStrip}
                 {vitalsBar}
+                {alerts}
 
                 {/* The three-column split only has room for the inline editors from `lg` up. At
                     `md` (tablet portrait) the left column lands around 240px, too narrow for an

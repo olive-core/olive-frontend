@@ -1,9 +1,13 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
+import { renderToStaticMarkup } from "react-dom/server";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import { usePrescriptionStore } from "@/stores/prescription-store";
 import { MedicineContainer } from "@/components/prescription/medicine-container";
+import ClinicalAlerts from "@/components/prescription/clinical-alerts";
+import PrescriptionPrintBody from "@/components/prescription/paper/prescription-print-body";
+import { PrintFitContext, PRINT_FIT_LEVELS } from "@/components/prescription/paper/print-fit";
 import { searchBrandsOfGeneric } from "@/hooks/use-medicine-search";
 import type { PrescriptionResponseType } from "@/types/prescription";
 
@@ -15,7 +19,7 @@ function check(label: string, passed: boolean, detail = "") {
 const section = (title: string) => console.log(`\n${title}`);
 const wait = (ms: number) => act(async () => { await new Promise(resolve => setTimeout(resolve, ms)); });
 
-type DecideData = Pick<PrescriptionResponseType, "diagnoses" | "medicines" | "investigations" | "unresolved_mentions">;
+type DecideData = Pick<PrescriptionResponseType, "diagnoses" | "medicines" | "investigations" | "unresolved_mentions" | "alerts">;
 
 const DECIDE: DecideData = {
     diagnoses: [
@@ -41,6 +45,13 @@ const DECIDE: DecideData = {
     ],
     unresolved_mentions: [],
 };
+
+const URGENT = "Signs of shock. Start IV fluids and admit now.";
+const CAUTION = "Ibuprofen raises bleeding risk in suspected dengue.";
+const ALERTS: NonNullable<DecideData["alerts"]> = [
+    { level: "urgent", text: URGENT, reasoning: "Cold extremities and low BP on day 4 of fever." },
+    { level: "caution", text: CAUTION, reasoning: null },
+];
 
 const store = () => usePrescriptionStore.getState();
 
@@ -84,19 +95,21 @@ async function brandSearch() {
     check("typing narrows by brand name", typed.map(option => option.trade_name).join() === "Anaflex");
 }
 
-function mountMedicines() {
+function mount(node: React.ReactNode) {
     const host = document.createElement("div");
     document.body.appendChild(host);
     const root = createRoot(host);
     act(() => {
         root.render(
             <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-                <MedicineContainer />
+                {node}
             </QueryClientProvider>,
         );
     });
     return { host, unmount: () => act(() => root.unmount()) };
 }
+
+const mountMedicines = () => mount(<MedicineContainer />);
 
 const button = (host: HTMLElement, label: string) =>
     [...host.querySelectorAll("button")].find(b => b.getAttribute("aria-label") === label || b.textContent?.trim() === label);
@@ -150,10 +163,55 @@ async function acceptingAMedicine() {
     second.unmount();
 }
 
+function printedMarkup() {
+    return renderToStaticMarkup(
+        <PrintFitContext value={PRINT_FIT_LEVELS[0]}>
+            <PrescriptionPrintBody data={store().getSubmitPayload("s1")} />
+        </PrintFitContext>,
+    );
+}
+
+async function alertsStayInTheEditor() {
+    section("Copilot's alerts stay in the editor");
+    store().resetStore();
+    store().applyDecideData({ ...DECIDE, alerts: ALERTS });
+    check("alerts are kept from Decide", store().alerts.map(a => a.level).join() === "urgent,caution");
+
+    const { host, unmount } = mount(<ClinicalAlerts />);
+    const text = host.textContent ?? "";
+    check("both alerts are shown with their level", text.includes(URGENT) && text.includes(CAUTION)
+        && text.includes("Olive · Urgent") && text.includes("Olive · Caution"), text);
+    check("an alert's reasoning is shown", text.includes("Cold extremities"));
+
+    const payload = store().getSubmitPayload("s1");
+    check("alerts are never saved", !("alerts" in payload) && !JSON.stringify(payload).includes("IV fluids"));
+    const printed = printedMarkup();
+    check("the doctor's own lines do print", printed.includes("Mechanical low back pain") && printed.includes("Seclo 20"));
+    check("alerts never print", !printed.includes(URGENT) && !printed.includes(CAUTION) && !printed.includes("Olive · "));
+    check("suggestions never print", !printed.includes("Lumbar disc prolapse") && !printed.includes("Serum creatinine") && !printed.includes("Naproxen"));
+
+    await act(async () => { button(host, "Dismiss alert")?.click(); });
+    check("dismissing removes just that alert", store().alerts.length === 1 && store().alerts[0].text === CAUTION
+        && !(host.textContent ?? "").includes(URGENT));
+    await act(async () => { button(host, "Dismiss alert")?.click(); });
+    check("with none left the strip is gone", host.querySelector("[aria-label='Clinical alerts']") === null);
+    unmount();
+
+    store().resetStore();
+    await store().getInitialPrescription({ ...DECIDE, alerts: ALERTS } as unknown as PrescriptionResponseType);
+    check("the finished draft carries its alerts", store().alerts.length === 2);
+    await store().getInitialPrescription({ ...DECIDE } as unknown as PrescriptionResponseType);
+    check("a draft without alerts has none", store().alerts.length === 0);
+    store().applyDecideData({ ...DECIDE, alerts: ALERTS });
+    store().resetStore();
+    check("a new run starts without the last run's alerts", store().alerts.length === 0);
+}
+
 async function run() {
     storeRules();
     await brandSearch();
     await acceptingAMedicine();
+    await alertsStayInTheEditor();
     console.log(failures === 0 ? "\nALL PASS" : `\n${failures} FAILED`);
     if (failures > 0) process.exitCode = 1;
 }

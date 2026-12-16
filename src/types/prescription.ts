@@ -3,6 +3,14 @@ import type { MedicineCategory } from "@/lib/dosage-form";
 // Who an item came from. "olive" marks an Olive suggestion, before or after the doctor accepts it.
 export type ItemSource = "doctor" | "olive";
 
+// A Copilot warning for the doctor: something urgent to act on now, or a caution about a
+// medicine or risk. Shown in the editor only; never printed, never saved, never patient-facing.
+export type ClinicalAlertType = {
+    level: "urgent" | "caution";
+    text: string;
+    reasoning: string | null;
+};
+
 export type ChiefComplaintType = {
     // id: string;
     name: string;
@@ -220,4 +228,6 @@ export type PrescriptionResponseType = {
     // database, as their Latin transliteration. Surfaced for the doctor to add manually;
     // never part of the prescription itself.
     unresolved_mentions?: string[];
+    // Copilot mode only; Scribe always sends none.
+    alerts?: ClinicalAlertType[];
 }

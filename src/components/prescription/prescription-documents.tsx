@@ -3,6 +3,7 @@ import { usePrescriptionStore } from "@/stores/prescription-store";
 import type { NoteImageType } from "@/types/prescription";
 import ListInfo from "./list-info";
 import SuggestedItems from "./suggested-items";
+import ClinicalAlerts from "./clinical-alerts";
 import { MedicineContainer } from "./medicine-container";
 import AdviceList from "./advice-list";
 import PrescriptionPaper from "./paper/prescription-paper";
@@ -68,6 +69,7 @@ export function usePrescriptionDocuments({ header, patientStrip, sessionId, save
                     onChange={setVitals}
                 />
             }
+            alerts={<ClinicalAlerts />}
             leftColumn={
                 <>
                     <ListInfo
