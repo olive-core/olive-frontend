@@ -224,8 +224,23 @@ async function testFinalRecordingWait() {
     check("does not hide a fast upload rejection", String(uploadError).includes("upload failed"), String(uploadError));
 }
 
+async function testRequestLeavesVariantToServer() {
+    let body: Record<string, unknown> = {};
+    globalThis.fetch = async (_input: RequestInfo | URL, init?: RequestInit) => {
+        body = JSON.parse(String(init?.body ?? "{}"));
+        return responseFor([completed]);
+    };
+
+    await generateAriseDraft(request(new AbortController().signal));
+
+    console.log("\nrequest body");
+    check("leaves the Arise variant to the server", !("force_variant" in body), JSON.stringify(body));
+    check("still asks the server to keep the draft", body.persist_draft === true, JSON.stringify(body));
+}
+
 async function run() {
     await testNormalCompletion();
+    await testRequestLeavesVariantToServer();
     await testBackendErrorRetries();
     await testUnexpectedEofStops();
     await testIdleStreamStops();

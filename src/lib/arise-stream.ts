@@ -125,7 +125,6 @@ function postGeneration(sessionId: string, accessToken: string | null, signal: A
         body: JSON.stringify({
             session_id: sessionId,
             dialogue: '',
-            force_variant: 'one',
             persist_draft: true,
         }),
         signal,
@@ -244,8 +243,8 @@ function applyEvent(
             handlers.onPartial(payload);
             return undefined;
 
-        // Arise One runs Scribe and Decide in parallel; each patches its own sections as
-        // it lands, in whichever order the calls finish.
+        // Scribe and Decide run in parallel; each patches its own sections as it lands,
+        // in whichever order the calls finish.
         case 'scribe_complete':
             handlers.onScribe(payload);
             return undefined;
