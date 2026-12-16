@@ -7,6 +7,7 @@ export interface ClinicianProfileSettings {
     generate_ai_draft?:        boolean;
     prescription_enabled?:     boolean;
     prescription_sms_enabled?: boolean;
+    arise_mode?:               "scribe" | "copilot";
 }
 
 // The signed-in doctor's profile, on the same query key the profile page and letterhead

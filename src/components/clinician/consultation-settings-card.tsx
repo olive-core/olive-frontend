@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { useUpdateConsultationSetting } from "@/hooks/use-consultation-settings";
 import { CONSULTATION_SETTINGS, type ConsultationSetting } from "./consultation-settings";
 import DraftingPreference from "./drafting-preference";
+import ClinicalSuggestionsPreference from "./clinical-suggestions-preference";
 import DisableSettingDialog from "./disable-setting-dialog";
 
 interface ConsultationSettingsCardProps {
@@ -92,6 +93,7 @@ export default function ConsultationSettingsCard({ clinicianData }: Consultation
                                 {setting.key === 'prescription_sms_enabled' && clinicianData.prescription_enabled === false && <p className="mt-3 text-xs leading-relaxed text-amber-700">Your SMS preference is saved. It takes effect when prescription writing is enabled.</p>}
                             </div>
                             {setting.key === 'prescription_enabled' && <div className="border-t border-slate-100 pt-5"><DraftingPreference embedded enabled={clinicianData.generate_ai_draft !== false} prescriptionsEnabled={clinicianData.prescription_enabled !== false} /></div>}
+                            {setting.key === 'prescription_enabled' && <div className="border-t border-slate-100 pt-5"><ClinicalSuggestionsPreference enabled={clinicianData.arise_mode === 'copilot'} prescriptionsEnabled={clinicianData.prescription_enabled !== false} /></div>}
                         </Fragment>
                     ))}
                 </CardContent>
