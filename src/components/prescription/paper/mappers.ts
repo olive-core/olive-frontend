@@ -23,14 +23,16 @@ export function mapHistoriesToSectionItems(items: ConsultationHistoryItem[] = []
 
 export function mapDiagnosesToSectionItems(items: DiagnosisItem[] = []): SectionItemProps[] {
     return items.map((item) => ({
-        name: item.name_text,
+        name:      item.name_text,
+        reasoning: item.reasoning ?? null,
     }));
 }
 
 export function mapInvestigationsToSectionItems(items: ConsultationInvestigationItem[] = []): SectionItemProps[] {
     return items.map((item) => ({
         name:      item.name_text,
-        reasoning: item.reason ?? null,
+        notes:     item.reason ?? null,
+        reasoning: item.reasoning ?? null,
         priority:  item.priority ?? null,
     }));
 }
@@ -45,5 +47,6 @@ export function mapRxListToMedicineCards(items: RxItem[] = []): MedicineCardProp
         frequencyText: formatStoredFrequency(item),
         durationText:  formatStoredDuration(item),
         notes:         item.instructions ?? null,
+        reasoning:     item.reasoning ?? null,
     }));
 }

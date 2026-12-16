@@ -44,8 +44,11 @@ export type ConsultationHistoryItem = {
 export type ConsultationInvestigationItem = {
     investigation_name_id: string | null;
     name_text:             string;
+    // The doctor's Clinical Notes for the test. Printed.
     reason?:               string;
     priority?:             string;
+    // Why the test was ordered or suggested. Doctor only; never printed.
+    reasoning?:            string | null;
 }
 
 export type ConsultationPrescriptionData = {

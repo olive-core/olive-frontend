@@ -1,4 +1,4 @@
-import type { ChiefComplaintType, DiagnosisType, InvestigationType, MeedicineType, HistoryType, NoteImageType, PrescriptionResponseType, VitalSourceType, VitalsType, FollowUpType } from "@/types/prescription";
+import type { ChiefComplaintType, DiagnosisType, InvestigationType, ItemSource, MeedicineType, HistoryType, NoteImageType, PrescriptionResponseType, VitalSourceType, VitalsType, FollowUpType } from "@/types/prescription";
 import { noteImagesForSubmit } from "@/lib/note-images";
 import { hasAnyVital, vitalsForSubmit } from "@/lib/vitals";
 import { composeDose, parseDuration } from "@/lib/rx-compose";
@@ -54,6 +54,8 @@ function mapGeneratedDiagnoses(items: PrescriptionResponseType["diagnoses"] | un
         icd_code: item.icd_code || "",
         confidence: item.confidence,
         clinical_reasoning: item.clinical_reasoning,
+        source: item.source,
+        role: item.role,
     })).sort((a, b) => (b.confidence || 0) - (a.confidence || 0)) || [];
 }
 
@@ -91,6 +93,8 @@ function mapGeneratedMedicines(items: PrescriptionResponseType["medicines"] | un
                 ? scheduleFromStored({ schedule: item.schedule })
                 : hasStructuredFields ? {} : scheduleFromRoutine(routine),
             reasoning: item.purpose,
+            source: item.source,
+            suggestedStrength: item.strength ?? undefined,
         };
     }) || [];
 }
@@ -98,9 +102,32 @@ function mapGeneratedMedicines(items: PrescriptionResponseType["medicines"] | un
 function mapGeneratedInvestigations(items: PrescriptionResponseType["investigations"] | undefined) {
     return items?.map(item => ({
         name: item.investigation_name,
-        notes: item.reason || "",
+        // Only the doctor's own words go in the printed notes; Arise's why is reasoning.
+        notes: item.note || "",
+        reasoning: item.reason || undefined,
         priority: item.priority || "routine",
+        source: item.source,
     })) || [];
+}
+
+// Olive's suggestions wait beside the prescription and are never saved until the doctor
+// accepts one, which moves it into its section.
+export type SuggestionSection = "diagnosis" | "investigation" | "medicine";
+
+export interface Suggestions {
+    diagnosis: DiagnosisType[];
+    investigation: InvestigationType[];
+    medicine: MeedicineType[];
+}
+
+const NO_SUGGESTIONS: Suggestions = { diagnosis: [], investigation: [], medicine: [] };
+
+function isSuggestion(item: { source?: ItemSource }) {
+    return item.source === "olive";
+}
+
+function doctorItems<T extends { source?: ItemSource }>(items: T[]) {
+    return items.filter(item => !isSuggestion(item));
 }
 
 
@@ -118,6 +145,7 @@ export interface PrescriptionStoreType {
 
     medicine: MeedicineType[];
     unresolvedMedicines: string[];
+    suggestions: Suggestions;
     advice: string[];
     summary: string;
     vitalSources: Record<string, VitalSourceType>;
@@ -191,6 +219,12 @@ export interface PrescriptionStoreType {
     resolveUnresolvedMedicine: (index: number) => number;
     dismissUnresolvedMedicine: (index: number) => void;
 
+    // suggestion methods
+    acceptSuggestion: (section: "diagnosis" | "investigation", index: number) => void;
+    // A medicine joins the prescription only with the brand the doctor picked.
+    acceptSuggestedMedicine: (index: number, medicine: MeedicineType) => void;
+    dismissSuggestion: (section: SuggestionSection, index: number) => void;
+
     resetStore: () => void;
 }
 
@@ -216,6 +250,7 @@ export const createPrescriptionStore = () => create<PrescriptionStoreType>(
 
             medicine: [],
             unresolvedMedicines: [],
+            suggestions: NO_SUGGESTIONS,
             advice: [],
 
             appliedMemories: {},
@@ -239,6 +274,7 @@ export const createPrescriptionStore = () => create<PrescriptionStoreType>(
                 followUp: EMPTY_FOLLOW_UP,
                 medicine: [],
                 unresolvedMedicines: [],
+                suggestions: NO_SUGGESTIONS,
                 advice: [],
                 appliedMemories: {},
             }),
@@ -248,7 +284,9 @@ export const createPrescriptionStore = () => create<PrescriptionStoreType>(
             setPartialData: (data) => {
                 // Medicine and investigation are blanked until the full draft arrives, so a
                 // re-generate never leaves the previous run's list on screen.
+                const diagnoses = mapGeneratedDiagnoses(data.diagnoses);
                 set({
+                    suggestions: { ...NO_SUGGESTIONS, diagnosis: diagnoses.filter(isSuggestion) },
                     summary: data.summary,
                     vitalSources: data.vital_sources ?? {},
                     safetyNet: data.safety_net ?? [],
@@ -256,7 +294,7 @@ export const createPrescriptionStore = () => create<PrescriptionStoreType>(
                     ...omitMemoryOwnedSections({
                         chiefComplaint: mapGeneratedChiefComplaints(data.chief_complaints),
                         history: mapGeneratedHistory(data.history),
-                        diagnosis: mapGeneratedDiagnoses(data.diagnoses),
+                        diagnosis: doctorItems(diagnoses),
                         followUp: { ...EMPTY_FOLLOW_UP, ...data.follow_up },
                         medicine: [],
                         investigation: [],
@@ -282,17 +320,28 @@ export const createPrescriptionStore = () => create<PrescriptionStoreType>(
             applyDecideData: (data) => {
                 // Decide's medicines arrive already gated (database-verified), so they use the
                 // same mapping as the final draft.
+                const diagnoses = mapGeneratedDiagnoses(data.diagnoses);
+                const medicines = mapGeneratedMedicines(data.medicines);
+                const investigations = mapGeneratedInvestigations(data.investigations);
                 set({
                     unresolvedMedicines: data.unresolved_mentions ?? [],
+                    suggestions: {
+                        diagnosis: diagnoses.filter(isSuggestion),
+                        investigation: investigations.filter(isSuggestion),
+                        medicine: medicines.filter(isSuggestion),
+                    },
                     ...omitMemoryOwnedSections({
-                        diagnosis: mapGeneratedDiagnoses(data.diagnoses),
-                        medicine: mapGeneratedMedicines(data.medicines),
-                        investigation: mapGeneratedInvestigations(data.investigations),
+                        diagnosis: doctorItems(diagnoses),
+                        medicine: doctorItems(medicines),
+                        investigation: doctorItems(investigations),
                     }, get().appliedMemories),
                 });
             },
 
             getInitialPrescription: async (data: PrescriptionResponseType) => {
+                const diagnoses = mapGeneratedDiagnoses(data.diagnoses);
+                const medicines = mapGeneratedMedicines(data.medicines);
+                const investigations = mapGeneratedInvestigations(data.investigations);
                 set({
                     sessionId: data.session_id,
                     summary: data.summary,
@@ -300,12 +349,17 @@ export const createPrescriptionStore = () => create<PrescriptionStoreType>(
                     safetyNet: data.safety_net ?? [],
                     vitals: data.vitals ?? {},
                     unresolvedMedicines: data.unresolved_mentions ?? [],
+                    suggestions: {
+                        diagnosis: diagnoses.filter(isSuggestion),
+                        investigation: investigations.filter(isSuggestion),
+                        medicine: medicines.filter(isSuggestion),
+                    },
                     ...omitMemoryOwnedSections({
                         chiefComplaint: mapGeneratedChiefComplaints(data.chief_complaints),
                         history: mapGeneratedHistory(data.history),
-                        diagnosis: mapGeneratedDiagnoses(data.diagnoses),
-                        investigation: mapGeneratedInvestigations(data.investigations),
-                        medicine: mapGeneratedMedicines(data.medicines),
+                        diagnosis: doctorItems(diagnoses),
+                        investigation: doctorItems(investigations),
+                        medicine: doctorItems(medicines),
                         advice: data.advice ?? [],
                         followUp: { ...EMPTY_FOLLOW_UP, ...data.follow_up },
                     }, get().appliedMemories),
@@ -360,17 +414,27 @@ export const createPrescriptionStore = () => create<PrescriptionStoreType>(
                         duration: item.duration,
                         notes: item.notes
                     })),
+                    // `reasoning` and `source` are saved for the doctor's own record. The print
+                    // ignores them and the server strips them from the patient's copy.
                     diagnoses: state.diagnosis.map(item => ({
                         dn_id: null,
-                        name_text: item.name
+                        name_text: item.name,
+                        reasoning: item.clinical_reasoning || null,
+                        source: item.source ?? null,
                     })),
                     investigations: state.investigation.map(item => ({
                         investigation_name_id: null,
                         name_text: item.name,
                         reason: item.notes,
-                        priority: "routine"
+                        priority: "routine",
+                        reasoning: item.reasoning || null,
+                        source: item.source ?? null,
                     })),
-                    rx_list: state.medicine.map(serializeMedicine),
+                    rx_list: state.medicine.map(item => ({
+                        ...serializeMedicine(item),
+                        reasoning: item.reasoning || null,
+                        source: item.source ?? null,
+                    })),
                     advice_list: state.advice,
                     on_examinations: hasAnyVital(state.vitals) ? [vitalsForSubmit(state.vitals)] : [],
                     follow_up_days: state.followUp.follow_up_days,
@@ -502,6 +566,24 @@ export const createPrescriptionStore = () => create<PrescriptionStoreType>(
                 }));
                 return get().medicine.length - 1;
             },
+            acceptSuggestion: (section, index) => set((state) => {
+                const accepted = state.suggestions[section][index];
+                if (!accepted) return {};
+                return {
+                    [section]: [...state[section], accepted],
+                    suggestions: { ...state.suggestions, [section]: without(state.suggestions[section], index) },
+                } as Partial<PrescriptionStoreType>;
+            }),
+
+            acceptSuggestedMedicine: (index, medicine) => set((state) => ({
+                medicine: [...state.medicine, { ...medicine, source: "olive", suggestedStrength: undefined }],
+                suggestions: { ...state.suggestions, medicine: without(state.suggestions.medicine, index) },
+            })),
+
+            dismissSuggestion: (section, index) => set((state) => ({
+                suggestions: { ...state.suggestions, [section]: without(state.suggestions[section], index) },
+            })),
+
             dismissUnresolvedMedicine: (index) => set((state) => ({
                 unresolvedMedicines: state.unresolvedMedicines.filter((_, i) => i !== index),
             })),
@@ -533,6 +615,10 @@ export function selectMemoryUndo(
     const entry = state.appliedMemories[section];
     if (!entry || entry.applied !== state[section]) return null;
     return isMemorySectionFilled(section, entry.replaced as MemorySectionValues[MemorySectionKey]) ? entry : null;
+}
+
+function without<T>(items: T[], index: number): T[] {
+    return items.filter((_, i) => i !== index);
 }
 
 function noteFromSummary(summary: string) {

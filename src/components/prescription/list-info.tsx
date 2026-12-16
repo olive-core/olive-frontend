@@ -384,7 +384,8 @@ function mapToSectionItemProps(item: ListInfoType, fieldName: ListInfoFieldName)
         const investigation = item as InvestigationType;
         return {
             name:      investigation.name,
-            reasoning: investigation.notes ?? null,
+            notes:     investigation.notes || null,
+            reasoning: investigation.reasoning ?? null,
             priority:  investigation.priority ?? null,
         };
     }

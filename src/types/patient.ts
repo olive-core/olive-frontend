@@ -81,11 +81,14 @@ export type RxItem = {
     duration_unit?: string;
     duration_preset?: string;
     instructions?: string;
+    // Olive's or Arise's why. The server sends it to the doctor only; never printed.
+    reasoning?: string | null;
 }
 
 export type DiagnosisItem = {
     dn_id: string | null;
     name_text: string;
+    reasoning?: string | null;
 }
 
 export type ChiefComplaintItem = {

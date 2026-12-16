@@ -1,5 +1,8 @@
 import type { MedicineCategory } from "@/lib/dosage-form";
 
+// Who an item came from. "olive" marks an Olive suggestion, before or after the doctor accepts it.
+export type ItemSource = "doctor" | "olive";
+
 export type ChiefComplaintType = {
     // id: string;
     name: string;
@@ -20,14 +23,20 @@ export type DiagnosisType = {
     icd_code?: string;
     confidence?: number;
     clinical_reasoning?: string;
+    source?: ItemSource;
+    // Olive's diagnoses only: the most likely one when the doctor stated none, else a differential.
+    role?: "probable" | "differential";
 };
 
 export type InvestigationType = {
     // id: string;
     name: string;
+    // The doctor's Clinical Notes for the test ("fasting sample"). Printed.
     notes?: string;
-    reason?: string;
+    // Why the test was ordered or suggested. Shown to the doctor, never printed.
+    reasoning?: string;
     priority?: string;
+    source?: ItemSource;
 };
 
 export type ListInfoType = ChiefComplaintType | HistoryType | DiagnosisType | InvestigationType;
@@ -84,6 +93,9 @@ export type MeedicineType = {
     dosage?: string;
     notes?: string;
     reasoning?: string;
+    source?: ItemSource;
+    // Olive's medicines only: the strength its regimen was written for, until a brand is picked.
+    suggestedStrength?: string;
     routine: {
         beforeBreakfast?: boolean;
         afterBreakfast?: boolean;
@@ -151,6 +163,8 @@ export type PrescriptionResponseType = {
         icd_code: string;
         confidence: number;
         clinical_reasoning: string;
+        source?: ItemSource;
+        role?: "probable" | "differential";
     }[];
     medicines: {
         medicine_id?: string | null;
@@ -182,11 +196,19 @@ export type PrescriptionResponseType = {
         duration_preset?: string;
         frequency_code?: string;
         instructions?: string;
+        source?: ItemSource;
+        // Olive's medicines only: the suggested strength. `generic_name` is the canonical
+        // generic and there is no brand until the doctor picks one.
+        strength?: string | null;
     }[];
     investigations: {
         investigation_name: string;
+        // Why the test was ordered or suggested. Never printed.
         reason: string;
+        // The doctor's own instruction about the test. Printed. Arise One never sends it.
+        note?: string | null;
         priority: string;
+        source?: ItemSource;
     }[];
     advice: string[];
     safety_net?: string[];
