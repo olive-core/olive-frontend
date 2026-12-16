@@ -23,6 +23,7 @@ export type Option = {
     trade_name?: string;
     generic_name?: string;
     dosage_form?: string;
+    strength?: string;
 };
 
 interface Props {

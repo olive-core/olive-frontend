@@ -15,3 +15,4 @@ const medicineIndex = createSearchIndex({ cache, config: medicineSearchConfig })
 export const ensureMedicineIndex = medicineIndex.ensureReady;
 export const isMedicineIndexReady = medicineIndex.isReady;
 export const searchMedicineIndex = medicineIndex.search;
+export const filterMedicineIndex = medicineIndex.filter;

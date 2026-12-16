@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { usePrescriptionStore } from "@/stores/prescription-store";
 import type { NoteImageType } from "@/types/prescription";
 import ListInfo from "./list-info";
+import SuggestedItems from "./suggested-items";
 import { MedicineContainer } from "./medicine-container";
 import AdviceList from "./advice-list";
 import PrescriptionPaper from "./paper/prescription-paper";
@@ -94,7 +95,9 @@ export function usePrescriptionDocuments({ header, patientStrip, sessionId, save
                         addEmptyItem={addEmptyDiagnosis}
                         updateItem={updateDiagnosis}
                         removeItem={removeDiagnosis}
-                    />
+                    >
+                        <SuggestedItems section="diagnosis" />
+                    </ListInfo>
 
                     <ListInfo
                         title="Investigation"
@@ -103,7 +106,9 @@ export function usePrescriptionDocuments({ header, patientStrip, sessionId, save
                         addEmptyItem={addEmptyInvestigation}
                         updateItem={updateInvestigation}
                         removeItem={removeInvestigation}
-                    />
+                    >
+                        <SuggestedItems section="investigation" />
+                    </ListInfo>
                 </>
             }
             rightColumn={

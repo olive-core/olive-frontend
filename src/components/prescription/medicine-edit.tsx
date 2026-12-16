@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Trash2 } from "lucide-react";
 import { Button } from "../ui/button";
 import type { MedicineSchedule, MeedicineType } from "@/types/prescription";
-import { useMedicineSearch } from "@/hooks/use-medicine-search";
+import { sameStrength, searchBrandsOfGeneric, useMedicineSearch } from "@/hooks/use-medicine-search";
 import EditSurface from "./editor/edit-surface";
 import DebouncedSearchSelect, { type Option } from "./debounced-search-select";
 import RxForm from "./rx/rx-form";
@@ -56,6 +56,24 @@ function applyType(medicine: MeedicineType, category: MedicineCategory, hints: R
     };
 }
 
+// An accepted Olive suggestion has its generic and regimen but no brand yet. It joins the
+// prescription only with one of that generic's brands.
+function isAwaitingBrand(medicine: MeedicineType): boolean {
+    return medicine.source === "olive" && !medicine.trade_name;
+}
+
+// Olive wrote its regimen for one form and strength. A brand in another form starts afresh;
+// one in another strength keeps the rhythm and duration but not the per-dose amounts.
+function keepSuggestedRegimen(medicine: MeedicineType, category: MedicineCategory, option: Option): MeedicineType {
+    if (category !== medicine.type) return applyType(medicine, category, getFormHints(option.dosage_form, category));
+    if (sameStrength(option.strength, medicine.suggestedStrength)) return medicine;
+    return {
+        ...medicine,
+        dose: medicine.dose && { ...medicine.dose, amount: undefined },
+        schedule: medicine.schedule && { ...medicine.schedule, morning: undefined, noon: undefined, night: undefined },
+    };
+}
+
 export default function MedicineEdit({ medicine, onRemove, onUpdate, index, setIsEditing, editingItemStatus }: MedicineProps) {
     const { search: searchMedicines, ready: isIndexReady } = useMedicineSearch();
     const [working, setWorking] = useState<MeedicineType>(() => ({
@@ -64,8 +82,17 @@ export default function MedicineEdit({ medicine, onRemove, onUpdate, index, setI
     }));
 
     const update = (patch: Partial<MeedicineType>) => setWorking(prev => ({ ...prev, ...patch }));
+    const awaitingBrand = isAwaitingBrand(working);
+    const suggestedName = [working.generic_name, working.suggestedStrength].filter(Boolean).join(" ");
+    const searchBrands = (query: string) => searchBrandsOfGeneric(
+        working.generic_name ?? "",
+        query,
+        { category: working.type, strength: working.suggestedStrength },
+    );
 
     const handleMedicineSelect = (option: Option | null) => {
+        // Typed text is not a brand, and must not wipe the suggested regimen.
+        if (awaitingBrand && !option?.trade_name) return;
         if (!option) {
             update({ name: "", value: "", trade_name: undefined, generic_name: undefined });
             return;
@@ -73,7 +100,11 @@ export default function MedicineEdit({ medicine, onRemove, onUpdate, index, setI
         const category = normalizeDosageForm(option.dosage_form);
         setWorking(prev => {
             const sameMedicine = prev.value === option.value && prev.name === option.label;
-            const base = sameMedicine ? prev : applyType(prev, category, getFormHints(option.dosage_form, category));
+            const base = sameMedicine
+                ? prev
+                : isAwaitingBrand(prev)
+                    ? keepSuggestedRegimen(prev, category, option)
+                    : applyType(prev, category, getFormHints(option.dosage_form, category));
             return {
                 ...base,
                 name: option.label,
@@ -86,6 +117,10 @@ export default function MedicineEdit({ medicine, onRemove, onUpdate, index, setI
     };
 
     const handleSave = () => {
+        if (awaitingBrand) {
+            setIsEditing(false, index);
+            return;
+        }
         if (!working.name && !working.value) {
             onRemove(index);
         } else {
@@ -121,20 +156,33 @@ export default function MedicineEdit({ medicine, onRemove, onUpdate, index, setI
                     onRemove={() => { onRemove(index); setIsEditing(false, index); }}
                     onCancel={handleCancel}
                     onSave={handleSave}
+                    canSave={!awaitingBrand}
                 />
             }
         >
             <div className="p-4 sm:p-5 space-y-3">
                 <div className="space-y-1.5">
                     <label className="text-[11px] font-semibold text-slate-500 ml-1">Medicine</label>
-                    <DebouncedSearchSelect
-                        value={{ label: working.name, value: working.value || working.name, trade_name: working.trade_name, generic_name: working.generic_name }}
-                        onChange={handleMedicineSelect}
-                        fetchOptions={searchMedicines}
-                        minLength={1}
-                        debounceTime={120}
-                        queryKeyBase={["medicine-search", isIndexReady]}
-                    />
+                    {awaitingBrand ? (
+                        <DebouncedSearchSelect
+                            value={null}
+                            onChange={handleMedicineSelect}
+                            fetchOptions={searchBrands}
+                            placeholder={`Pick a brand of ${suggestedName}`}
+                            minLength={0}
+                            debounceTime={120}
+                            queryKeyBase={["brand-search", working.generic_name, working.type, isIndexReady]}
+                        />
+                    ) : (
+                        <DebouncedSearchSelect
+                            value={{ label: working.name, value: working.value || working.name, trade_name: working.trade_name, generic_name: working.generic_name }}
+                            onChange={handleMedicineSelect}
+                            fetchOptions={searchMedicines}
+                            minLength={1}
+                            debounceTime={120}
+                            queryKeyBase={["medicine-search", isIndexReady]}
+                        />
+                    )}
                 </div>
 
                 {hasMedicine && working.generic_name && (
@@ -173,9 +221,10 @@ interface MedicineEditActionsProps {
     onRemove: () => void;
     onCancel: () => void;
     onSave:   () => void;
+    canSave?: boolean;
 }
 
-function MedicineEditActions({ onRemove, onCancel, onSave }: MedicineEditActionsProps) {
+function MedicineEditActions({ onRemove, onCancel, onSave, canSave = true }: MedicineEditActionsProps) {
     return (
         // Trimmer on a phone: every row this bar gives up is a row of search results the
         // sheet's scroll area can show instead.
@@ -192,7 +241,7 @@ function MedicineEditActions({ onRemove, onCancel, onSave }: MedicineEditActions
                 <Button variant="ghost" size="sm" className="h-11 sm:h-9 text-xs font-bold text-slate-500" onClick={onCancel}>
                     Cancel
                 </Button>
-                <Button size="sm" className="h-11 sm:h-9 text-xs px-6 font-bold shadow-md" onClick={onSave}>
+                <Button size="sm" className="h-11 sm:h-9 text-xs px-6 font-bold shadow-md" onClick={onSave} disabled={!canSave}>
                     Done
                 </Button>
             </div>

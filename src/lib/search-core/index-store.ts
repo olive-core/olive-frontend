@@ -14,6 +14,7 @@ export interface SearchIndex<T> {
     ensureReady: () => Promise<void>;
     isReady: () => boolean;
     search: (query: string, limit?: number) => SearchHit<T>[];
+    filter: (predicate: (record: T) => boolean) => T[];
 }
 
 export function createSearchIndex<T>(options: SearchIndexOptions<T>): SearchIndex<T> {
@@ -36,5 +37,6 @@ export function createSearchIndex<T>(options: SearchIndexOptions<T>): SearchInde
         ensureReady: () => (loadPromise ??= build()),
         isReady: () => ready,
         search: (query, limit) => search(query, index, options.config, limit ?? options.defaultLimit),
+        filter: (predicate) => index.filter(entry => predicate(entry.record)).map(entry => entry.record),
     };
 }

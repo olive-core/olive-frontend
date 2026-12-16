@@ -1,7 +1,7 @@
 import { PlusCircle, Trash2, XIcon } from "lucide-react";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import EditSurface from "./editor/edit-surface";
 
 import type {
@@ -27,9 +27,11 @@ interface ListInfoProps {
     addEmptyItem: () => void;
     updateItem: (index: number, data: Partial<ListInfoType>) => void;
     removeItem: (index: number) => void;
+    /** Shown under the items: Olive's suggestions for this section, if any. */
+    children?: ReactNode;
 }
 
-export default function ListInfo({ title, info, fieldName, addEmptyItem, updateItem, removeItem }: ListInfoProps) {
+export default function ListInfo({ title, info, fieldName, addEmptyItem, updateItem, removeItem, children }: ListInfoProps) {
     const [editingItemStatus, setEditingItemStatus] = useState<{ index: number, status: "add" | "update" } | null>(null);
 
     const editingItemIndex = editingItemStatus ? editingItemStatus.index : null;
@@ -94,6 +96,7 @@ export default function ListInfo({ title, info, fieldName, addEmptyItem, updateI
                         fieldName={fieldName}
                     />
                 ))}
+                {children}
             </div>
         </div>
     );

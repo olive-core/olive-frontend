@@ -8,6 +8,8 @@ export type MedicineRecord = {
     generic_name_strength?: string | null;
     dosage_form?: string | null;
     medicine_company?: string | null;
+    // One reviewed name per generic. Olive's medicine suggestions are named by it.
+    generic_canonical?: string | null;
 };
 
 // The generic label shown to doctors: "Paracetamol 500 mg". Composed from the split
