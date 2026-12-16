@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { usePrescriptionStore } from "@/stores/prescription-store";
 import { MedicineContainer } from "@/components/prescription/medicine-container";
 import ClinicalAlerts from "@/components/prescription/clinical-alerts";
+import SuggestedItems from "@/components/prescription/suggested-items";
 import PrescriptionPrintBody from "@/components/prescription/paper/prescription-print-body";
 import { PrintFitContext, PRINT_FIT_LEVELS } from "@/components/prescription/paper/print-fit";
 import { searchBrandsOfGeneric } from "@/hooks/use-medicine-search";
@@ -52,6 +53,7 @@ const ALERTS: NonNullable<DecideData["alerts"]> = [
     { level: "urgent", text: URGENT, reasoning: "Cold extremities and low BP on day 4 of fever." },
     { level: "caution", text: CAUTION, reasoning: null },
 ];
+const CAPTION = "Suggested by Olive. Not on the prescription yet.";
 
 const store = () => usePrescriptionStore.getState();
 
@@ -188,7 +190,8 @@ async function alertsStayInTheEditor() {
     const printed = printedMarkup();
     check("the doctor's own lines do print", printed.includes("Mechanical low back pain") && printed.includes("Seclo 20"));
     check("alerts never print", !printed.includes(URGENT) && !printed.includes(CAUTION) && !printed.includes("Olive · "));
-    check("suggestions never print", !printed.includes("Lumbar disc prolapse") && !printed.includes("Serum creatinine") && !printed.includes("Naproxen"));
+    check("suggestions and their caption never print", !printed.includes(CAPTION)
+        && !printed.includes("Lumbar disc prolapse") && !printed.includes("Serum creatinine") && !printed.includes("Naproxen"));
 
     await act(async () => { button(host, "Dismiss alert")?.click(); });
     check("dismissing removes just that alert", store().alerts.length === 1 && store().alerts[0].text === CAUTION
@@ -207,11 +210,30 @@ async function alertsStayInTheEditor() {
     check("a new run starts without the last run's alerts", store().alerts.length === 0);
 }
 
+async function captionMarksSuggestions() {
+    section("A caption marks suggestions as not on the prescription");
+    store().resetStore();
+    store().applyDecideData(DECIDE);
+    const diagnoses = mount(<SuggestedItems section="diagnosis" />);
+    const count = (host: HTMLElement) => (host.textContent ?? "").split(CAPTION).length - 1;
+    check("shown once above a section's suggestions", count(diagnoses.host) === 1, diagnoses.host.textContent ?? "");
+    await act(async () => { button(diagnoses.host, "Dismiss Lumbar disc prolapse")?.click(); });
+    check("gone once the section has none", count(diagnoses.host) === 0);
+    diagnoses.unmount();
+
+    const medicines = mountMedicines();
+    check("medicine suggestions carry it too", count(medicines.host) === 1);
+    await act(async () => { button(medicines.host, "Dismiss Naproxen 500 mg")?.click(); });
+    check("and lose it with the last one", count(medicines.host) === 0);
+    medicines.unmount();
+}
+
 async function run() {
     storeRules();
     await brandSearch();
     await acceptingAMedicine();
     await alertsStayInTheEditor();
+    await captionMarksSuggestions();
     console.log(failures === 0 ? "\nALL PASS" : `\n${failures} FAILED`);
     if (failures > 0) process.exitCode = 1;
 }

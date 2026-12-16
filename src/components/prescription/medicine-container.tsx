@@ -5,7 +5,7 @@ import { useState } from "react";
 import MedicineEdit from "./medicine-edit";
 import MedicineView from "./medicine-view";
 import UnresolvedMedicineCard from "./unresolved-medicine-card";
-import SuggestionCard from "./suggestion-card";
+import SuggestionCard, { SuggestionCaption } from "./suggestion-card";
 import type { MeedicineType } from "@/types/prescription";
 import { categoryLabel } from "@/lib/dosage-form";
 import { formatDuration, formatSchedule } from "@/lib/rx-format";
@@ -149,6 +149,7 @@ export const MedicineContainer = () => {
                 <MemoryUndoBar section="medicine" />
                 <div className="flex flex-col gap-2 mt-2">
                     {medicine.map((med, idx) => renderMedicine(med, idx))}
+                    {suggestions.medicine.length > 0 && <SuggestionCaption />}
                     {suggestions.medicine.map((med, idx) => renderSuggestion(med, idx))}
                     {unresolvedMedicines.map((heardAs, idx) => (
                         <UnresolvedMedicineCard

@@ -1,6 +1,6 @@
 import { usePrescriptionStore } from "@/stores/prescription-store";
 import type { DiagnosisType, InvestigationType } from "@/types/prescription";
-import SuggestionCard from "./suggestion-card";
+import SuggestionCard, { SuggestionCaption } from "./suggestion-card";
 
 type ListSection = "diagnosis" | "investigation";
 
@@ -25,6 +25,7 @@ export default function SuggestedItems({ section }: { section: ListSection }) {
 
     return (
         <>
+            <SuggestionCaption />
             {items.map((item, index) => (
                 <SuggestionCard
                     key={`${section}-suggestion-${index}-${item.name}`}

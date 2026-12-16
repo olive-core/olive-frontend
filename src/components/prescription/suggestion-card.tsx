@@ -52,3 +52,8 @@ export default function SuggestionCard({ tag, name, detail, reasoning, onAccept,
         </div>
     );
 }
+
+// Once above a section's suggestions: none of them is on the prescription until ticked.
+export function SuggestionCaption() {
+    return <p className="px-1 pt-1 text-[11px] leading-snug text-slate-500">Suggested by Olive. Not on the prescription yet.</p>;
+}
