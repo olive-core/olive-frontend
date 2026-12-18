@@ -64,6 +64,8 @@ interface AuthStoreType {
     activeView?: ActiveView;
     activePatientId?: string;
     clinician?: ClinicianType;
+    // The invite code a new doctor entered on the early-access screen, sent when the account is created.
+    accessCode?: string;
     pendingPatient?: PendingPatient;
     pendingAttendant?: PendingAttendant;
 
@@ -76,6 +78,7 @@ interface AuthStoreType {
     setActivePatientId: (patientId?: string) => void;
 
     storeClinicianInfo: (data: Partial<ClinicianType>) => void;
+    setAccessCode: (code?: string) => void;
     createClinicianProfile: (phone: string, otp: string) => Promise<void>;
 
     storePendingPatient: (data: PendingPatient) => void;
@@ -97,6 +100,7 @@ export const useAuthStore = create<AuthStoreType>()(
             activeView: undefined,
             activePatientId: undefined,
             clinician: undefined,
+            accessCode: undefined,
             pendingPatient: undefined,
             pendingAttendant: undefined,
 
@@ -140,6 +144,8 @@ export const useAuthStore = create<AuthStoreType>()(
                 }))
             },
 
+            setAccessCode: (code?: string) => set({ accessCode: code }),
+
             createClinicianProfile: async (phone: string, otp: string) => {
                 const clinician = get().clinician;
                 const response = await api.post(`/clinician`, {
@@ -148,8 +154,10 @@ export const useAuthStore = create<AuthStoreType>()(
                     phone: phone,
                     otp: otp,
                     terms_version: TERMS_VERSION,
+                    access_code: get().accessCode,
                 });
                 set((state) => ({
+                    accessCode: undefined,
                     isLoggedIn: true,
                     accessToken: response.data.access_token,
                     refreshToken: response.data.refresh_token,

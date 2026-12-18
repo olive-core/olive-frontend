@@ -12,8 +12,10 @@ import CreatePatientForm from "./create-patient-form";
 import CreateAttendantForm from "./create-attendant-form";
 import RoleSelector from "./role-selector";
 import AccountSelector from "./account-selector";
+import EarlyAccessForm from "./early-access-form";
+import api from "@/lib/axios";
 
-type ShowPanel = null | "accounts" | "role-select" | "doctor-form" | "patient-form" | "attendant-form" | "error";
+type ShowPanel = null | "accounts" | "role-select" | "early-access" | "doctor-form" | "patient-form" | "attendant-form" | "error";
 
 const ROLE_TO_PANEL: Record<'patient' | 'clinician' | 'attendant', ShowPanel> = {
     patient: "patient-form",
@@ -55,6 +57,20 @@ export default function SignInForm() {
         }
     }, [checkUser, phoneNumber])
 
+    // While Olive is invite-only, a new doctor enters an invite code before the sign-up form.
+    async function chooseRole(role: 'patient' | 'clinician' | 'attendant') {
+        if (role !== "clinician") {
+            setShowPanel(ROLE_TO_PANEL[role]);
+            return;
+        }
+        try {
+            const { data } = await api.get<{ required: boolean }>("/auth/early-access");
+            setShowPanel(data.required ? "early-access" : "doctor-form");
+        } catch (error) {
+            handleError(error, "Something went wrong. Please try again.");
+        }
+    }
+
     // Verify against the identity the person picked, then land them there.
     async function continueAs(view: ActiveView, patientId?: string) {
         setIsLoading(true);
@@ -89,7 +105,11 @@ export default function SignInForm() {
             )}
 
             {showPanel === "role-select" && (
-                <RoleSelector accounts={accounts} onSelect={(role) => setShowPanel(ROLE_TO_PANEL[role])} />
+                <RoleSelector accounts={accounts} onSelect={chooseRole} />
+            )}
+
+            {showPanel === "early-access" && (
+                <EarlyAccessForm onAccepted={() => setShowPanel("doctor-form")} />
             )}
 
             {showPanel === "doctor-form" && (
