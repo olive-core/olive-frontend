@@ -14,6 +14,7 @@ import { FullPrescriptionSkeleton } from "@/components/prescription/prescription
 import DeveloperPass from "./developer-pass";
 import SampleConversation from "./sample-conversation";
 import OliveLogo from "@/components/shared/olive-logo";
+import ThemeToggle from "@/components/shared/theme-toggle";
 
 export default function TryOlivePage() {
     const [store] = useState(createPrescriptionStore);
@@ -96,7 +97,10 @@ export default function TryOlivePage() {
             <header className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
                 <Link to="/" aria-label="Olive home"><OliveLogo /></Link>
                 <span className="text-xs text-slate-500">Fictional practice · Not saved</span>
-                <Button variant="ghost" size="sm" onClick={restart}>Start another practice session</Button>
+                <div className="flex items-center gap-2">
+                    <ThemeToggle />
+                    <Button variant="ghost" size="sm" onClick={restart}>Start another practice session</Button>
+                </div>
             </header>
             {stage === "processing"
                 ? <FullPrescriptionSkeleton sessionId="" header={<DemoDoctorInfo />} patientStrip={<DemoPatientInfo patient={patient} />} onCancel={cancel} />
@@ -110,7 +114,10 @@ export default function TryOlivePage() {
             <header className="border-b border-brand-100 bg-white/90">
                 <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-2">
                     <Link to="/" className="flex items-center gap-2 text-slate-600" aria-label="Back to Olive home"><ArrowLeftIcon className="size-4" /><OliveLogo /></Link>
-                    <span className="rounded-full bg-brand-100 px-3 py-1 text-xs font-semibold text-brand-800">Try Olive · No account needed</span>
+                    <div className="flex items-center gap-2">
+                        <span className="rounded-full bg-brand-100 px-3 py-1 text-xs font-semibold text-brand-800">Try Olive · No account needed</span>
+                        <ThemeToggle />
+                    </div>
                 </div>
             </header>
             <main className="try-recorder-main mx-auto w-full max-w-6xl px-3 py-3 sm:px-4">
