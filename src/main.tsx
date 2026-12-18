@@ -28,7 +28,7 @@ declare module '@tanstack/react-router' {
 
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>
-    <Toaster toastOptions={{ style: { background: "var(--popover)", color: "var(--popover-foreground)" } }} />
+    <Toaster />
     <ReactQueryDevtools initialIsOpen={false} />
     <RouterProvider router={router} />
     <TanStackRouterDevtools router={router} />

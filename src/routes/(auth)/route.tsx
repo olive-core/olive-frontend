@@ -3,7 +3,6 @@ import { Button } from "@/components/ui/button";
 import { useAuthStore } from "@/stores/auth-store";
 import { useEffect } from "react";
 import NavbarLogo from '@/components/shared/navbar-logo';
-import ThemeToggle from '@/components/shared/theme-toggle';
 
 export const Route = createFileRoute('/(auth)')({
   component: AuthLayout,
@@ -28,8 +27,7 @@ function AuthLayout() {
   }, [isLoggedIn, activeView, navigate]);
 
   return (
-    <div className="relative flex flex-col items-center justify-center w-full min-h-svh">
-      <ThemeToggle className="absolute right-4 top-[calc(1rem+env(safe-area-inset-top))] size-11" />
+    <div className="flex flex-col items-center justify-center w-full min-h-svh">
       <div className="mb-8">
         <NavbarLogo />
       </div>

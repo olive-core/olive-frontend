@@ -19,7 +19,7 @@ export default function PrePrintedPaperPreview({ paper, heightPx = 190 }: PrePri
     return (
         <div className="flex flex-col items-center gap-1.5">
             <div
-                className="theme-light relative overflow-hidden rounded-sm border bg-slate-100 shadow-sm"
+                className="relative overflow-hidden rounded-sm border bg-slate-100 shadow-sm"
                 style={{ width: widthMm * scale, height: heightPx }}
             >
                 <div

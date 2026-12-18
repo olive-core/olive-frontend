@@ -185,7 +185,7 @@ export default function HeaderLivePreview({ onEditRequest }: { onEditRequest?: (
                     ref={paperRef}
                     onClick={handleClick}
                     style={{ width: PAPER_PX, transform: `scale(${scale})`, transformOrigin: "top left" }}
-                    className="theme-light flex flex-col bg-white p-6 pb-4 shadow-[0_1px_4px_rgba(15,23,42,0.12)] ring-1 ring-black/5 [&_[data-focus]]:cursor-pointer [&_[data-focus]]:rounded-sm [&_[data-focus]:hover]:outline-2 [&_[data-focus]:hover]:outline-offset-2 [&_[data-focus]:hover]:outline-brand-300"
+                    className="flex flex-col bg-white p-6 pb-4 shadow-[0_1px_4px_rgba(15,23,42,0.12)] ring-1 ring-black/5 [&_[data-focus]]:cursor-pointer [&_[data-focus]]:rounded-sm [&_[data-focus]:hover]:outline-2 [&_[data-focus]:hover]:outline-offset-2 [&_[data-focus]:hover]:outline-brand-300"
                 >
                     <PrescriptionHeader identity={identity} config={previewConfig} />
 

@@ -6,7 +6,7 @@ import { FREE_TRIAL_CONSULTATIONS } from "@/lib/subscription";
 export default function GetStartedSection() {
     return (
         <section className="px-4 pb-14 md:py-28">
-            <div className="theme-light mx-auto max-w-5xl rounded-3xl bg-brand px-5 py-10 md:px-12 md:py-20 md:text-center">
+            <div className="mx-auto max-w-5xl rounded-3xl bg-brand px-5 py-10 md:px-12 md:py-20 md:text-center">
                 <h2 className="font-display text-3xl text-white md:text-4xl">
                     Your first {FREE_TRIAL_CONSULTATIONS} consultations are free
                 </h2>

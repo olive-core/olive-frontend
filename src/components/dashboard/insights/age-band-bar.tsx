@@ -1,9 +1,8 @@
 import { cn } from "@/lib/utils";
 import type { LabelCount } from "@/types/insights";
 
-/** A sequential ramp, because age bands are ordered: strongest is youngest. One green at falling
- *  opacity, so the order holds in dark mode too (the brand steps there do not stay monotonic). */
-const BAND_SHADES = ["bg-brand-600/100", "bg-brand-600/80", "bg-brand-600/60", "bg-brand-600/45", "bg-brand-600/30"];
+/** A sequential ramp, because age bands are ordered — darkest is youngest. */
+const BAND_SHADES = ["bg-brand-700", "bg-brand-600", "bg-brand-500", "bg-brand-400", "bg-brand-300"];
 
 function bandShade(index: number): string {
     return BAND_SHADES[index % BAND_SHADES.length];
