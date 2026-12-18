@@ -22,7 +22,8 @@ export default function PrescriptionPaper({ header, patientStrip, vitalsBar, ale
         // container for anything sticky inside it, which pinned the action bar to the bottom
         // of the paper instead of the screen. Nothing here reaches the rounded corners — the
         // action bar rounds its own — so clipping is only needed from `sm` up.
-        <div className="container rounded-xl border flex flex-col mt-4 mb-12 overflow-visible sm:overflow-hidden">
+        // theme-light: in dark mode the sheet stays a white page in the doctor's pad colours.
+        <div className="theme-light container rounded-xl border bg-white flex flex-col mt-4 mb-12 overflow-visible sm:overflow-hidden">
             <div className="m-3 sm:m-4">
                 {header}
                 {patientStrip}

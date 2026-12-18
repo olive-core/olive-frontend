@@ -1,4 +1,4 @@
-import { BookMarked, ChartNoAxesColumn, ChevronDown, ClipboardList, CreditCard, House, LogOut, Settings2 } from 'lucide-react'
+import { BookMarked, ChartNoAxesColumn, ChevronDown, ClipboardList, CreditCard, House, LogOut, Moon, Settings2, Sun } from 'lucide-react'
 import { Link, useLocation } from '@tanstack/react-router'
 import NavbarLogo from '@/components/shared/navbar-logo'
 import SubscriptionStatusPill from './subscription/status-pill'
@@ -6,6 +6,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { useAuthStore } from '@/stores/auth-store'
 import { withDoctorFirstName, withDoctorPrefix } from '@/lib/clinician'
 import { cn } from '@/lib/utils'
+import { useTheme } from '@/lib/theme'
 
 const CLINICAL_LINKS = [
   { label: 'Home', to: '/doctor', icon: House },
@@ -37,6 +38,7 @@ function ClinicalLinks({ mobile = false }: { mobile?: boolean }) {
 
 export default function DashboardNavbar() {
   const { logout, clinician, accounts } = useAuthStore()
+  const [theme, setTheme] = useTheme()
   const name = clinician?.name || accounts.clinicianName || ''
   const displayName = name ? withDoctorPrefix(name) : 'Your account'
   const initials = name.replace(/^dr\.?\s*/i, '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join('') || 'Dr'
@@ -61,6 +63,7 @@ export default function DashboardNavbar() {
             <DropdownMenuSeparator className="mx-1" />
             <DropdownMenuItem asChild className="min-h-11 cursor-pointer rounded-xl px-3"><Link to="/doctor/account"><Settings2 />Practice &amp; account</Link></DropdownMenuItem>
             <DropdownMenuItem asChild className="min-h-11 cursor-pointer rounded-xl px-3"><Link to="/doctor/billing"><CreditCard />Membership</Link></DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => setTheme(theme === 'dark' ? 'light' : 'dark')} className="min-h-11 cursor-pointer rounded-xl px-3">{theme === 'dark' ? <><Sun />Light mode</> : <><Moon />Dark mode</>}</DropdownMenuItem>
             <DropdownMenuSeparator className="mx-1" />
             <DropdownMenuItem onSelect={logout} className="min-h-11 cursor-pointer rounded-xl px-3 text-slate-500"><LogOut />Sign out</DropdownMenuItem>
           </DropdownMenuContent>

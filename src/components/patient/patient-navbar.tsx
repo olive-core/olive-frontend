@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/tooltip";
 import { useAuthStore } from "@/stores/auth-store";
 import PatientProfileSwitcher from "./patient-profile-switcher";
+import ThemeToggle from "../shared/theme-toggle";
 
 export default function PatientNavbar() {
 
@@ -45,6 +46,8 @@ export default function PatientNavbar() {
                         <p>Profile</p>
                     </TooltipContent>
                 </Tooltip>
+
+                <ThemeToggle className="size-11 sm:size-9" />
 
                 <Tooltip>
                     <TooltipTrigger asChild>
