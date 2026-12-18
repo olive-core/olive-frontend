@@ -188,7 +188,7 @@ export default function MedicineEdit({ medicine, onRemove, onUpdate, index, setI
                 {hasMedicine && working.generic_name && (
                     <div className="ml-1 flex flex-wrap items-baseline gap-x-2 text-xs">
                         <span className="font-semibold text-slate-700">{working.generic_name}</span>
-                        {working.dosage_form && <span className="text-slate-400">· {working.dosage_form}</span>}
+                        {working.dosage_form && <span className="text-slate-500">· {working.dosage_form}</span>}
                     </div>
                 )}
 
@@ -210,7 +210,7 @@ export default function MedicineEdit({ medicine, onRemove, onUpdate, index, setI
                         <RxForm medicine={working} config={config} onChange={update} />
                     </>
                 ) : (
-                    <p className="text-xs text-slate-400 ml-1">Search and select a medicine to reveal its prescription fields.</p>
+                    <p className="text-xs text-slate-500 ml-1">Search and select a medicine to reveal its prescription fields.</p>
                 )}
             </div>
         </EditSurface>

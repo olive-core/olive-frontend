@@ -83,7 +83,7 @@ export default function ConsultationSettingsCard({ clinicianData }: Consultation
                     {CONSULTATION_SETTINGS.map((setting) => (
                         <Fragment key={setting.key}>
                             <div className={setting.key === 'prescription_sms_enabled' ? 'border-t border-slate-100 pt-5' : ''}>
-                                <p className="mb-4 text-[11px] font-semibold uppercase tracking-widest text-slate-400">{setting.key === 'prescription_enabled' ? 'Prescription workflow' : 'Patient delivery'}</p>
+                                <p className="mb-4 text-[11px] font-semibold uppercase tracking-widest text-slate-500">{setting.key === 'prescription_enabled' ? 'Prescription workflow' : 'Patient delivery'}</p>
                                 <SettingRow
                                     setting={setting}
                                     checked={isEnabled(setting)}

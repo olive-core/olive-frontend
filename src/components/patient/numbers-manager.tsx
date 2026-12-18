@@ -124,7 +124,7 @@ export default function NumbersManager({ patientId }: { patientId: string }) {
                                     <Trash2Icon className="size-4" />
                                 </button>
                             ) : (
-                                <span className="text-[10px] text-slate-400">This device</span>
+                                <span className="text-[10px] text-slate-500">This device</span>
                             )}
                         </div>
                     ))}

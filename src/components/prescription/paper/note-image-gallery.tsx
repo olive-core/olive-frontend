@@ -49,7 +49,7 @@ function ImageTile({
                     type="button"
                     onClick={onRemove}
                     aria-label="Remove photo"
-                    className="absolute top-1 right-1 flex size-9 sm:size-7 items-center justify-center rounded-full bg-slate-900/70 text-white transition-colors hover:bg-red-600"
+                    className="absolute top-1 right-1 flex size-9 sm:size-7 items-center justify-center rounded-full bg-slate-900/70 text-white transition-colors hover:bg-rose-600"
                 >
                     <XIcon className="size-3.5" />
                 </button>

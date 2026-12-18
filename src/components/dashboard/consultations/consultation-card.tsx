@@ -98,7 +98,7 @@ export default function ConsultationCard({
                 </div>
 
                 <div className="md:hidden flex items-center gap-2 shrink-0 ml-auto">
-                    <span className="text-xs text-slate-400 font-mono">{timeOfDay}</span>
+                    <span className="text-xs text-slate-500 font-mono">{timeOfDay}</span>
                 </div>
             </div>
 
@@ -111,7 +111,7 @@ export default function ConsultationCard({
             </div>
 
             <div className="hidden md:flex items-center gap-2 shrink-0 ml-auto">
-                <span className="text-xs text-slate-400 font-mono">{timeOfDay}</span>
+                <span className="text-xs text-slate-500 font-mono">{timeOfDay}</span>
                 <ChevronRightIcon className="size-4 text-slate-300 group-hover:text-brand-500 transition-colors" />
             </div>
             </button>

@@ -49,7 +49,7 @@ function FooterChamberRow({ chamber }: { chamber: Chamber }) {
             <Building2 className="size-4 shrink-0 text-slate-400" aria-hidden />
             <span className="min-w-0 flex-1 truncate text-sm font-medium text-slate-700">
                 {padDisplayName(chamber)}
-                {room && <span className="ml-1.5 text-xs font-normal text-slate-400">{room}</span>}
+                {room && <span className="ml-1.5 text-xs font-normal text-slate-500">{room}</span>}
             </span>
             <button
                 id={controlId(`footer-chamber-${chamber.chamber_id}`)}
@@ -97,7 +97,7 @@ export default function FooterControls() {
 
     return (
         <div className="flex flex-col gap-3">
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-500">
                 Every pad carries the "Powered by Olive" mark at the bottom right.
             </p>
 
@@ -105,7 +105,7 @@ export default function FooterControls() {
                 <div className="flex flex-col gap-1.5">
                     <p className="text-xs font-medium text-slate-500">
                         Other chambers on the pad
-                        <span className="ml-1.5 font-normal text-slate-400">
+                        <span className="ml-1.5 font-normal text-slate-500">
                             (max {MAX_FOOTER_CHAMBERS} — a prescription's own chamber is never repeated)
                         </span>
                     </p>
@@ -117,7 +117,7 @@ export default function FooterControls() {
                 </div>
             )}
             {chambers.length <= 1 && (
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-500">
                     Add more chambers to cross-reference them in the footer — patients seeing
                     you at one chamber will know where else to find you.
                 </p>

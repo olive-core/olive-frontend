@@ -74,7 +74,7 @@ export default function WelcomeScreen() {
                     />
 
                     <motion.div className="flex flex-col items-center justify-center mb-10">
-                        <p className="mb-6 text-lg text-center text-gray-500 font-light">
+                        <p className="mb-6 text-lg text-center text-slate-500 font-light">
                             {doctorName
                                 ? `${doctorName}, enter your patient's phone number`
                                 : "Enter your patient's phone number"}

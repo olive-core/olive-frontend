@@ -145,7 +145,7 @@ function NumberGroupInput({
                         {isPrefix ? (
                             <div
                                 aria-hidden
-                                className={cn(cellBase, "flex items-center justify-center border-gray-200 bg-slate-100 text-slate-400")}
+                                className={cn(cellBase, "flex items-center justify-center border-slate-200 bg-slate-100 text-slate-400")}
                             >
                                 {char}
                             </div>
@@ -165,15 +165,15 @@ function NumberGroupInput({
                                 disabled={disabled}
                                 className={cn(
                                     cellBase,
-                                    "border-gray-300 text-gray-900 caret-primary outline-none",
+                                    "border-slate-300 text-slate-900 caret-primary outline-none",
                                     "focus:border-primary focus:ring-2 focus:ring-primary",
-                                    "disabled:border-gray-200 disabled:bg-slate-100 disabled:text-slate-400",
+                                    "disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400",
                                 )}
                             />
                         )}
 
                         {index === secondGroupStartIndex && (
-                            <span aria-hidden className="hidden shrink-0 px-0.5 text-gray-400 sm:inline">-</span>
+                            <span aria-hidden className="hidden shrink-0 px-0.5 text-slate-400 sm:inline">-</span>
                         )}
                     </Fragment>
                 );
@@ -184,7 +184,7 @@ function NumberGroupInput({
                 aria-label="Clear"
                 onClick={handleReset}
                 disabled={disabled}
-                className="ml-0.5 h-11 w-10 shrink-0 rounded-lg border border-rose-200 bg-rose-100 p-0 text-rose-500 hover:bg-rose-200 disabled:border-gray-200 disabled:bg-slate-100 disabled:text-slate-400 sm:ml-1 sm:h-12"
+                className="ml-0.5 h-11 w-10 shrink-0 rounded-lg border border-rose-200 bg-rose-100 p-0 text-rose-500 hover:bg-rose-200 disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400 sm:ml-1 sm:h-12"
             >
                 <RotateCcwIcon className="size-5" />
             </Button>

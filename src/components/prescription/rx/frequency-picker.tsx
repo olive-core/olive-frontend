@@ -160,7 +160,7 @@ function MealCell({ label, value, onClick }: { label: string; value?: number; on
                 active ? "bg-white border-brand-300 shadow-sm" : "bg-slate-100/60 border-slate-200 hover:bg-white",
             )}
         >
-            <span className="text-[10px] font-bold uppercase tracking-tighter text-slate-400">{label}</span>
+            <span className="text-[10px] font-bold uppercase tracking-tighter text-slate-500">{label}</span>
             <span className={cn("text-xl font-bold leading-none", active ? "text-brand-600" : "text-slate-300")}>{formatCount(value)}</span>
         </button>
     );

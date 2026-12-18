@@ -133,7 +133,7 @@ export default function TryOlivePage() {
                     <div className="try-recorder-card flex min-w-0 flex-col justify-center rounded-2xl border bg-white p-3 text-center shadow-sm md:col-start-1 md:row-start-2 md:overflow-y-auto sm:p-4">
                         <>
                             <div className="mx-auto mb-2 hidden size-10 md:flex items-center justify-center rounded-full bg-brand-50 text-brand-700">{recorder.status === "ready" ? <CheckIcon /> : <MicIcon className={recorder.status === "recording" ? "animate-pulse" : ""} />}</div>
-                            <p className="text-3xl tabular-nums">{Math.floor(recorder.seconds / 60)}:{String(recorder.seconds % 60).padStart(2, "0")} <span className="text-sm text-slate-400">/ {DEMO_MAX_SECONDS / 60}:00</span></p>
+                            <p className="text-3xl tabular-nums">{Math.floor(recorder.seconds / 60)}:{String(recorder.seconds % 60).padStart(2, "0")} <span className="text-sm text-slate-500">/ {DEMO_MAX_SECONDS / 60}:00</span></p>
                             <p role="status" className="my-2 text-xs leading-relaxed text-slate-600">{recorder.status === "recording" ? "Listening to your fictional consultation" : recorder.status === "paused" ? "Recording paused" : recorder.status === "ready" ? "Recording ready. Let Arise take it from here." : recorder.status === "preparing" ? "Preparing your recording…" : recorder.status === "starting" ? "Getting ready — allow microphone access when asked" : "Use a fictional case for this practice session."}</p>
                             {recordingButtons}
                         </>

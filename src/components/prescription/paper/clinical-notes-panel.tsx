@@ -71,7 +71,7 @@ function SafetyNetCallout({ items }: { items: string[] }) {
                 <h4 className="font-bold text-xs uppercase tracking-widest text-amber-700">
                     Safety Net
                 </h4>
-                <span className="text-[11px] font-medium text-amber-600">AI-flagged · please review</span>
+                <span className="text-[11px] font-medium text-amber-700">AI-flagged · please review</span>
             </div>
             <ul className="list-disc pl-5 text-sm leading-relaxed text-amber-900 flex flex-col gap-1">
                 {items.map((item, index) => (

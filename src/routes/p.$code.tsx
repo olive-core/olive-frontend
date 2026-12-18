@@ -70,7 +70,7 @@ function PrescriptionLinkRedeem() {
                 <button
                     type="button"
                     onClick={() => navigate({ to: "/sign-in" })}
-                    className="rounded-md border border-gray-300 px-4 py-2 text-sm hover:bg-gray-50"
+                    className="rounded-md border border-slate-300 px-4 py-2 text-sm hover:bg-slate-50"
                 >
                     Go to sign in
                 </button>
@@ -82,7 +82,7 @@ function PrescriptionLinkRedeem() {
         // Patients arrive here from an SMS link; the logo tells them who sent it.
         <div className="flex min-h-screen flex-col items-center justify-center gap-8">
             <OliveLogo />
-            <p className="text-gray-600">Opening your prescription…</p>
+            <p className="text-slate-600">Opening your prescription…</p>
         </div>
     );
 }

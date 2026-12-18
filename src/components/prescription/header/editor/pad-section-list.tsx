@@ -20,7 +20,7 @@ import LayoutStyleControls from "./controls/layout-style-controls";
 import FooterControls from "./controls/footer-controls";
 
 function GroupLabel({ children }: { children: ReactNode }) {
-    return <p className="mt-2 px-1 text-xs font-semibold uppercase tracking-wide text-slate-400">{children}</p>;
+    return <p className="mt-2 px-1 text-xs font-semibold uppercase tracking-wide text-slate-500">{children}</p>;
 }
 
 function DoctorSection() {
@@ -78,7 +78,7 @@ export default function PadSectionList() {
         >
             <GroupLabel>Where you practise</GroupLabel>
             {chambers.length === 0 && (
-                <p className="px-1 text-xs text-slate-400">
+                <p className="px-1 text-xs text-slate-500">
                     Add the places you sit. Each one gets its own pad, and prescriptions print on the
                     pad of wherever you are.
                 </p>

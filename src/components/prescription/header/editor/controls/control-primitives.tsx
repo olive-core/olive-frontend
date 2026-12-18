@@ -14,7 +14,7 @@ export function FieldGroup({ label, hint, children }: {
         <section className="flex flex-col gap-2.5">
             <div>
                 <h3 className="text-sm font-semibold text-slate-800">{label}</h3>
-                {hint && <p className="text-xs text-slate-400">{hint}</p>}
+                {hint && <p className="text-xs text-slate-500">{hint}</p>}
             </div>
             {children}
         </section>
@@ -74,7 +74,7 @@ export function ToggleRow({ id, label, description, checked, onChange }: {
         <div className="flex items-center justify-between gap-4">
             <div>
                 <p className="text-sm font-medium text-slate-700">{label}</p>
-                {description && <p className="text-xs text-slate-400">{description}</p>}
+                {description && <p className="text-xs text-slate-500">{description}</p>}
             </div>
             <button
                 id={id}

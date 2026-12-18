@@ -9,7 +9,7 @@ export function AccountSectionMenu({ active, mobile = false }: { active?: Accoun
     <nav aria-label="Practice and account sections" className="space-y-7">
       {ACCOUNT_GROUPS.map((group) => (
         <div key={group.label}>
-          <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-widest text-slate-400">{group.label}</p>
+          <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-widest text-slate-500">{group.label}</p>
           <div className={cn('space-y-1', mobile && 'overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-1')}>
             {group.sections.map(({ id, label, description, to, icon: Icon }) => (
               <Link key={id} to={to} aria-current={active === id ? 'page' : undefined}

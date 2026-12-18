@@ -137,7 +137,7 @@ function QueueRow({ entry, position, inside, onUp, onDown, onRemove }: QueueRowP
                     {inside ? (
                         <span className="text-brand-600 font-medium">In room</span>
                     ) : (
-                        <span className="text-amber-600 font-medium">Waiting</span>
+                        <span className="text-amber-700 font-medium">Waiting</span>
                     )}
                     {detail ? ` · ${detail}` : ""}
                 </p>

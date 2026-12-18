@@ -38,7 +38,7 @@ function RouteComponent() {
   if (isError) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[50vh] gap-4">
-        <p className="text-red-500 font-medium">Failed to load this memory.</p>
+        <p className="text-rose-600 font-medium">Failed to load this memory.</p>
         <Button variant="outline" onClick={() => navigate({ to: '/doctor/memory' })}>
           Back to Memory
         </Button>

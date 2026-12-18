@@ -23,7 +23,7 @@ const DEMO_LETTERHEAD = resolveLetterhead({
     qualification: "MBBS (Dhaka Medical College)\nFCPS (Medicine)",
     bmdc_no: "DEMO-0000",
     clinician_header_config: {
-        preset: "classic-split", accent_color: "#0f766e", show_medical_symbol: true,
+        preset: "classic-split", accent_color: "#268229", show_medical_symbol: true,
         designation: "Consultant, Internal Medicine",
         chamber_name: "Olive Demo Medical Centre",
         contact_lines: [

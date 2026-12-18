@@ -119,13 +119,13 @@ export default function MemoryEditor({
         </button>
         <div>
           <h1 className="text-xl font-bold text-slate-900">{title}</h1>
-          <p className="text-xs text-slate-400 mt-0.5">{subtitle}</p>
+          <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>
         </div>
       </div>
 
       <div className="rounded-xl border flex flex-col mb-12 bg-white">
         <div className="p-4 border-b">
-          <label className="text-[10px] font-black text-slate-400 uppercase tracking-tighter mb-1 block">
+          <label className="text-[10px] font-black text-slate-500 uppercase tracking-tighter mb-1 block">
             Memory name *
           </label>
           <input
@@ -186,7 +186,7 @@ export default function MemoryEditor({
         </div>
 
         <div className="p-4 border-t flex flex-col sm:flex-row justify-between items-center gap-3 bg-slate-50 rounded-b-xl">
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-500">
             Fill only the sections this memory should carry. Blank ones are left alone when it is applied.
           </p>
           <Button onClick={handleSubmit} disabled={isPending} className="px-6 font-bold shadow-sm">
@@ -197,7 +197,7 @@ export default function MemoryEditor({
       </div>
 
       {(validationError || isError) && (
-        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 bg-red-600 text-white text-sm font-medium px-5 py-3 rounded-xl shadow-lg z-50">
+        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 bg-rose-600 text-white text-sm font-medium px-5 py-3 rounded-xl shadow-lg z-50">
           {validationError ?? 'Something went wrong. Please try again.'}
         </div>
       )}

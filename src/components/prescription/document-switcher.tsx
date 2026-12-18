@@ -30,7 +30,7 @@ function SegmentLabel({ icon, title, subtitle, showBadge }: SegmentLabelProps) {
                 {title}
                 {showBadge && <span className="size-1.5 rounded-full bg-brand-500" />}
             </span>
-            <span className="text-[11px] font-normal text-slate-400">{subtitle}</span>
+            <span className="text-[11px] font-normal text-slate-500">{subtitle}</span>
         </div>
     );
 }

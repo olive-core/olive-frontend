@@ -127,7 +127,7 @@ function CardNotesView({ summary, safetyNet }: { summary: string; safetyNet: str
 
     return (
         <div className="space-y-4">
-            <div className="flex items-center gap-1.5 text-xs text-slate-400">
+            <div className="flex items-center gap-1.5 text-xs text-slate-500">
                 <LockIcon className="w-3.5 h-3.5" />
                 <span>Private · not shared with the patient</span>
             </div>
@@ -145,7 +145,7 @@ function CardNotesView({ summary, safetyNet }: { summary: string; safetyNet: str
             )}
 
             {!hasNotes && (
-                <p className="text-sm text-slate-400 text-center py-4">
+                <p className="text-sm text-slate-500 text-center py-4">
                     No notes were saved for this visit.
                 </p>
             )}
@@ -188,12 +188,12 @@ function ConsultationCard({
     if (isError) {
         return (
             <Card className="w-full h-full rounded-2xl shadow-md flex flex-col items-center justify-center min-h-[300px] gap-3 text-center p-8">
-                <div className="w-12 h-12 rounded-full bg-red-50 flex items-center justify-center">
-                    <AlertCircle className="w-6 h-6 text-red-400" />
+                <div className="w-12 h-12 rounded-full bg-rose-50 flex items-center justify-center">
+                    <AlertCircle className="w-6 h-6 text-rose-400" />
                 </div>
                 <div>
                     <p className="text-sm font-medium text-slate-700">Failed to load prescription</p>
-                    <p className="text-xs text-slate-400 mt-1">Please try selecting the consultation again.</p>
+                    <p className="text-xs text-slate-500 mt-1">Please try selecting the consultation again.</p>
                 </div>
             </Card>
         );
@@ -210,7 +210,7 @@ function ConsultationCard({
                     <p className="text-sm font-medium text-slate-700">
                         {firstVisit ? "First visit" : "Select a consultation"}
                     </p>
-                    <p className="text-xs text-slate-400 mt-1">
+                    <p className="text-xs text-slate-500 mt-1">
                         {firstVisit
                             ? "No past records for this patient yet."
                             : "Choose a past visit from the list to view its details."}
@@ -259,7 +259,7 @@ function ConsultationCard({
                             {chief_complaints.map((cc, i) => (
                                 <li key={i} className="text-sm text-muted-foreground">
                                     <span className="font-medium text-slate-600">{cc.name_text}</span>
-                                    {cc.notes && <span className="text-slate-400"> — {cc.notes}</span>}
+                                    {cc.notes && <span className="text-slate-500"> — {cc.notes}</span>}
                                 </li>
                             ))}
                         </ul>
@@ -303,7 +303,7 @@ function ConsultationCard({
                 {chief_complaints.length === 0 &&
                     diagnoses.length === 0 &&
                     rx_list.length === 0 && (
-                        <p className="text-sm text-slate-400 text-center py-4">
+                        <p className="text-sm text-slate-500 text-center py-4">
                             No prescription details available.
                         </p>
                     )}

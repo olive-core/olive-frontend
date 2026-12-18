@@ -106,10 +106,10 @@ export default function EnterOtpForm() {
                 </p>
             ) : (
                 <div className="space-y-0.5">
-                    <p className="text-sm text-gray-600">
+                    <p className="text-sm text-slate-600">
                         Code valid for {formatCountdown(validitySeconds)}
                     </p>
-                    <p className="text-xs text-gray-500">
+                    <p className="text-xs text-slate-500">
                         Didn't get it? Resend when the timer ends.
                     </p>
                 </div>

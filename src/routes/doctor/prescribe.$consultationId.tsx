@@ -38,7 +38,7 @@ function RouteComponent() {
       <>
         {pendingAudioDialog}
         <div className="flex flex-col items-center justify-center min-h-[50vh] gap-4">
-          <div className="text-red-500 font-medium text-center">
+          <div className="text-rose-600 font-medium text-center">
             Failed to generate prescription.
           </div>
           <button

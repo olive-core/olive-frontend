@@ -75,7 +75,7 @@ function EditorHeading() {
             </button>
             <div>
                 <h1 className="text-base font-bold leading-tight text-slate-900">Prescription pad</h1>
-                <p className="text-[11px] text-slate-400">What prints on the paper you hand a patient.</p>
+                <p className="text-[11px] text-slate-500">What prints on the paper you hand a patient.</p>
             </div>
         </div>
     );

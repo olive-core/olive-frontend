@@ -29,7 +29,7 @@ function DetailRow({
                 <Icon className="size-4" />
             </div>
             <div className="leading-tight">
-                <p className="text-xs text-slate-400">{label}</p>
+                <p className="text-xs text-slate-500">{label}</p>
                 <p className="text-sm font-medium text-slate-700">{value}</p>
             </div>
         </div>

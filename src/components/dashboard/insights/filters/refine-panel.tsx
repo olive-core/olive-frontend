@@ -56,7 +56,7 @@ export default function RefinePanel({ filters, chambers, onChange }: RefinePanel
                             value={filters.ageMin ?? ""}
                             onChange={(event) => onChange({ ageMin: boundedAge(event.target.value) })}
                         />
-                        <span className="text-slate-400">to</span>
+                        <span className="text-slate-500">to</span>
                         <Input
                             type="number" inputMode="numeric" min={0} max={120} placeholder="To"
                             value={filters.ageMax ?? ""}

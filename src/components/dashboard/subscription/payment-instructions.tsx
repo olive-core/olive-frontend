@@ -22,7 +22,7 @@ function CopyableRow({ label, value }: { label: string; value: string }) {
     return (
         <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3">
             <div className="min-w-0">
-                <p className="text-xs font-medium uppercase tracking-wide text-slate-400">{label}</p>
+                <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</p>
                 <p className="break-words font-semibold text-slate-800">{value}</p>
             </div>
             <Button variant="ghost" size="icon-sm" className="size-11" aria-label={`Copy ${label}`} onClick={copy}>

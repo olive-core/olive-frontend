@@ -8,7 +8,7 @@ export default function EmptyState() {
             </div>
             <div>
                 <p className="text-slate-700 font-semibold text-lg">No cases yet</p>
-                <p className="text-slate-400 text-sm mt-1">
+                <p className="text-slate-500 text-sm mt-1">
                     Save a consultation or open a case with its code to get started.
                 </p>
             </div>

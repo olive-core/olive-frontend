@@ -41,7 +41,7 @@ function OffsetInput({ label, valueMm, maxMm, onChange }: {
                     onChange={(event) => onChange(Math.min(maxMm, Math.max(0, Number(event.target.value) || 0)))}
                     className="h-11 pr-10 sm:h-9"
                 />
-                <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-slate-400">
+                <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs text-slate-500">
                     mm
                 </span>
             </div>
@@ -88,7 +88,7 @@ function PrePrintedMeasurements({ paper, printsLetterhead, onChange }: {
                     </div>
 
                     {paperWindowIsUsable(paper) ? (
-                        <p className="text-xs text-slate-400">
+                        <p className="text-xs text-slate-500">
                             Prescriptions written here print without a header or footer.
                             {printsLetterhead && " The details below still appear in the footer of your other chambers' pads."}
                         </p>

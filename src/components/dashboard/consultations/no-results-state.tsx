@@ -13,7 +13,7 @@ export default function NoResultsState({ onClearFilters }: NoResultsStateProps) 
             </div>
             <div>
                 <p className="text-slate-700 font-semibold text-lg">No matching consultations</p>
-                <p className="text-slate-400 text-sm mt-1">
+                <p className="text-slate-500 text-sm mt-1">
                     Try a name, a diagnosis or part of a number.
                 </p>
             </div>

@@ -17,7 +17,7 @@ export default function DiscardSessionDialog({ onConfirm }: { onConfirm: () => v
             <DialogTrigger asChild>
                 <button
                     type="button"
-                    className="cursor-pointer text-xs text-slate-400 underline-offset-4 hover:text-rose-500 hover:underline"
+                    className="cursor-pointer text-xs text-slate-500 underline-offset-4 hover:text-rose-500 hover:underline"
                 >
                     Discard session
                 </button>

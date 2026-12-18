@@ -37,7 +37,7 @@ export default function PadSection({ id, icon: Icon, title, summary, needsAttent
                             {title}
                             {badge}
                         </span>
-                        <span className={cn("truncate text-xs", needsAttention ? "text-amber-600" : "text-slate-400")}>
+                        <span className={cn("truncate text-xs", needsAttention ? "text-amber-700" : "text-slate-500")}>
                             {needsAttention ? "Not filled in yet" : summary}
                         </span>
                     </span>

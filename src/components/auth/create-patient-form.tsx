@@ -111,7 +111,7 @@ export default function CreatePatientForm({ phoneNumber }: CreatePatientFormProp
             </CardHeader>
 
             <div className="px-6 pb-4 w-full">
-                <div className="relative w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+                <div className="relative w-full h-2 bg-slate-200 rounded-full overflow-hidden">
                     <motion.div
                         className="h-full bg-primary rounded-full"
                         initial={{ width: 0 }}

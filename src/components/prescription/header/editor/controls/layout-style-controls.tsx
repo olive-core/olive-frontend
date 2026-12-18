@@ -142,7 +142,7 @@ export default function LayoutStyleControls() {
                         <PresetThumb preset={preset.value} accent={config.accentColor} />
                         <div>
                             <span className="text-xs font-semibold text-slate-800">{preset.label}</span>
-                            <p className="text-[10px] text-slate-400">{preset.description}</p>
+                            <p className="text-[10px] text-slate-500">{preset.description}</p>
                         </div>
                     </button>
                 ))}

@@ -22,7 +22,7 @@ export default function DiagnosisPills({ diagnoses, complaints = [], tokens = []
 
     if (pills.length === 0) {
         return (
-            <span className="text-xs text-slate-400 italic">
+            <span className="text-xs text-slate-500 italic">
                 No diagnosis recorded
             </span>
         );

@@ -145,7 +145,7 @@ export default function HeaderLivePreview({ onEditRequest }: { onEditRequest?: (
                 <ChamberPills />
                 <div className="flex flex-col items-center gap-3 rounded-md bg-white p-4">
                     <PrePrintedPaperPreview paper={previewPad.paper} heightPx={300} />
-                    <p className="max-w-[44ch] text-center text-[11px] text-slate-400">
+                    <p className="max-w-[44ch] text-center text-[11px] text-slate-500">
                         Prescriptions written at this chamber print into the clear area only — your
                         pad already carries the header and footer.
                     </p>
@@ -165,7 +165,7 @@ export default function HeaderLivePreview({ onEditRequest }: { onEditRequest?: (
     return (
         <div className="rounded-xl border bg-slate-200/50 p-2.5 shadow-sm">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-1">
-                <span className="flex items-center gap-1.5 text-[11px] text-slate-400">
+                <span className="flex items-center gap-1.5 text-[11px] text-slate-500">
                     <MousePointerClickIcon className="size-3.5" />
                     Tap any text on the paper to edit it
                 </span>

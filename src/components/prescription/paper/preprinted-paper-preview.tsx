@@ -36,7 +36,7 @@ export default function PrePrintedPaperPreview({ paper, heightPx = 190 }: PrePri
                     </span>
                 </div>
             </div>
-            <p className="text-[10px] text-slate-400">
+            <p className="text-[10px] text-slate-500">
                 {label} &middot; {widthMm} &times; {heightMm} mm
             </p>
         </div>

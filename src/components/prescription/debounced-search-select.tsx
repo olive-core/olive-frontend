@@ -178,7 +178,7 @@ export default function DebouncedSearchSelect({
                 aria-expanded={isOpen}
                 aria-controls={listboxId}
                 aria-autocomplete="list"
-                className="w-full h-11 sm:h-10 px-3 text-base sm:text-sm border border-gray-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full h-11 sm:h-10 px-3 text-base sm:text-sm border border-slate-300 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
             />
 
             {isOpen && (
@@ -192,7 +192,7 @@ export default function DebouncedSearchSelect({
                     // the viewport because it only ever opens downwards.
                     // `overscroll-contain` keeps a flick inside the results.
                     style={resultsHeight ? { maxHeight: resultsHeight } : undefined}
-                    className="relative z-20 mt-1 max-h-[70svh] w-full overflow-auto overscroll-contain rounded-xl border border-gray-200 bg-white shadow-lg sm:absolute sm:max-h-[min(22rem,60vh)]"
+                    className="relative z-20 mt-1 max-h-[70svh] w-full overflow-auto overscroll-contain rounded-xl border border-slate-200 bg-white shadow-lg sm:absolute sm:max-h-[min(22rem,60vh)]"
                 >
 
 
@@ -201,18 +201,18 @@ export default function DebouncedSearchSelect({
                             role="option"
                             aria-selected={false}
                             onClick={() => handleAdd()}
-                            className={`flex min-h-11 sm:min-h-0 items-center px-3 py-3 sm:py-2 text-base sm:text-sm cursor-pointer hover:bg-gray-100 italic text-blue-600`}
+                            className={`flex min-h-11 sm:min-h-0 items-center px-3 py-3 sm:py-2 text-base sm:text-sm cursor-pointer hover:bg-slate-100 italic text-brand-700`}
                         >
                             Add "{inputValue}"
                         </div>
                     )}
 
                     {isFetching && (
-                        <div className="px-3 py-2 text-xs text-gray-500">Loading...</div>
+                        <div className="px-3 py-2 text-xs text-slate-500">Loading...</div>
                     )}
 
                     {!isFetching && options.length === 0 && debouncedQuery.length >= minLength && (
-                        <div className="px-3 py-2 text-xs text-gray-500">No results</div>
+                        <div className="px-3 py-2 text-xs text-slate-500">No results</div>
                     )}
 
                     {visibleOptions.map((option, index) => (
@@ -224,15 +224,15 @@ export default function DebouncedSearchSelect({
                             aria-selected={index === highlightIndex}
                             onClick={() => handleSelect(option)}
                             className={`min-h-11 sm:min-h-0 px-3 py-3 sm:py-2 text-base sm:text-sm cursor-pointer ${index === highlightIndex
-                                ? "bg-blue-100 text-blue-700"
-                                : "hover:bg-gray-100 text-gray-700"
+                                ? "bg-brand-50 text-brand-800"
+                                : "hover:bg-slate-100 text-slate-700"
                                 }`}
                         >
                             {option.trade_name ? (
                                 <div className="flex items-start justify-between gap-2">
                                     <div className="min-w-0">
                                         <span className="font-bold">{option.trade_name}</span>
-                                        {option.generic_name && <span className="text-gray-500 text-xs ml-1">({option.generic_name})</span>}
+                                        {option.generic_name && <span className="text-slate-500 text-xs ml-1">({option.generic_name})</span>}
                                     </div>
                                     {option.dosage_form && (
                                         <span className="shrink-0 text-[10px] font-medium px-1.5 py-0.5 rounded bg-brand-50 text-brand-600 border border-brand-100">

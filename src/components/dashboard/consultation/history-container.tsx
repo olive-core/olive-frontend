@@ -55,12 +55,12 @@ export default function HistoryContainer({
         if (isError) {
             return (
                 <div className="flex flex-col items-center justify-center h-full min-h-[180px] gap-3 text-center px-4">
-                    <div className="w-10 h-10 rounded-full bg-red-50 flex items-center justify-center">
-                        <AlertCircle className="w-5 h-5 text-red-400" />
+                    <div className="w-10 h-10 rounded-full bg-rose-50 flex items-center justify-center">
+                        <AlertCircle className="w-5 h-5 text-rose-400" />
                     </div>
                     <div>
                         <p className="text-sm font-medium text-slate-700">Failed to load history</p>
-                        <p className="text-xs text-slate-400 mt-1">Please try refreshing the page.</p>
+                        <p className="text-xs text-slate-500 mt-1">Please try refreshing the page.</p>
                     </div>
                 </div>
             );
@@ -74,7 +74,7 @@ export default function HistoryContainer({
                     </div>
                     <div>
                         <p className="text-sm font-medium text-slate-700">No consultations yet</p>
-                        <p className="text-xs text-slate-400 mt-1">Past sessions will appear here once recorded.</p>
+                        <p className="text-xs text-slate-500 mt-1">Past sessions will appear here once recorded.</p>
                     </div>
                 </div>
             );
@@ -101,7 +101,7 @@ export default function HistoryContainer({
                         >
                             <div className="w-[30%] pr-3 md:pr-8 text-right">
                                 <p className={cn("text-xs text-slate-600", isActive ? "font-semibold" : "font-medium")}>{relative}</p>
-                                <p className="text-[11px] text-slate-400 mt-0.5">{exact}</p>
+                                <p className="text-[11px] text-slate-500 mt-0.5">{exact}</p>
                             </div>
 
                             <div className="absolute top-0 bottom-0 w-0.5 bg-slate-200/80 left-[30%]" />
@@ -114,7 +114,7 @@ export default function HistoryContainer({
                                 <p className={cn("text-sm text-slate-700 text-left line-clamp-2 break-words", isActive ? "font-semibold" : "font-normal")}>
                                     {summary}
                                 </p>
-                                <p className="text-xs text-slate-400 mt-0.5">
+                                <p className="text-xs text-slate-500 mt-0.5">
                                     {withDoctorPrefix(history.clinician_name)}
                                 </p>
                             </div>
@@ -130,7 +130,7 @@ export default function HistoryContainer({
             <CardHeader className="font-display text-xl flex-row items-baseline gap-2">
                 <span>Past visits</span>
                 {visitCount > 0 && (
-                    <span className="text-sm font-sans font-normal text-slate-400">· {visitCount}</span>
+                    <span className="text-sm font-sans font-normal text-slate-500">· {visitCount}</span>
                 )}
             </CardHeader>
 

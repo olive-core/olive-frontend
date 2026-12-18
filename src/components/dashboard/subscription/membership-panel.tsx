@@ -106,7 +106,7 @@ export default function MembershipPanel() {
                         <div>
                             <p className="text-3xl font-bold text-slate-900">
                                 {formatTaka(price)}
-                                <span className="text-base font-medium text-slate-400"> / month</span>
+                                <span className="text-base font-medium text-slate-500"> / month</span>
                             </p>
                             <p className="mt-1 text-sm text-slate-500">Pay ahead and stay covered. Your discount rate is locked.</p>
                         </div>

@@ -85,7 +85,7 @@ export default function AdviceList({ value, onChange }: AdviceListProps) {
             {/* List */}
             <div className="flex flex-col gap-2">
                 {value.length === 0 && (
-                    <div className="text-xs text-slate-400">No advice added yet</div>
+                    <div className="text-xs text-slate-500">No advice added yet</div>
                 )}
 
                 {value.map((item, index) => {

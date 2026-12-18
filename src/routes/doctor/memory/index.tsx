@@ -76,7 +76,7 @@ function MemoryCard({
           <button
             onClick={(e) => { e.stopPropagation(); onDelete(memory) }}
             aria-label="Delete memory"
-            className="w-11 h-11 rounded-lg flex items-center justify-center bg-slate-50 text-slate-400 hover:bg-red-50 hover:text-red-500 transition-colors duration-200 cursor-pointer"
+            className="w-11 h-11 rounded-lg flex items-center justify-center bg-slate-50 text-slate-400 hover:bg-rose-50 hover:text-rose-500 transition-colors duration-200 cursor-pointer"
           >
             <Trash2Icon className="w-4 h-4" />
           </button>
@@ -162,11 +162,11 @@ function RouteComponent() {
 
       {isError && !isLoading && (
         <div className="flex flex-col items-center justify-center py-20 gap-4 text-center">
-          <div className="w-14 h-14 rounded-2xl bg-red-50 flex items-center justify-center">
-            <BookMarkedIcon className="w-7 h-7 text-red-400" />
+          <div className="w-14 h-14 rounded-2xl bg-rose-50 flex items-center justify-center">
+            <BookMarkedIcon className="w-7 h-7 text-rose-400" />
           </div>
           <p className="text-slate-600 font-medium">Failed to load your memories</p>
-          <p className="text-slate-400 text-sm">Please try again later</p>
+          <p className="text-slate-500 text-sm">Please try again later</p>
         </div>
       )}
 
@@ -179,7 +179,7 @@ function RouteComponent() {
             <p className="text-slate-700 font-semibold text-lg">
               {isSearching ? 'No memory matches that' : 'No memories yet'}
             </p>
-            <p className="text-slate-400 text-sm mt-1">
+            <p className="text-slate-500 text-sm mt-1">
               {isSearching
                 ? 'Search looks inside a memory too, not just at its name'
                 : 'Save the prescription for a case you see often, then apply it in a click'}
@@ -198,7 +198,7 @@ function RouteComponent() {
         <div className="space-y-8">
           {groups.filter((group) => group.items.length > 0).map((group) => (
             <section key={group.title} aria-label={group.title}>
-              <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700">{group.title}<span className="text-xs font-normal text-slate-400">{group.items.length}</span></h2>
+              <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-700">{group.title}<span className="text-xs font-normal text-slate-500">{group.items.length}</span></h2>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {group.items.map((memory) => <MemoryCard key={memory.template_id} memory={memory} onDelete={setMemoryToDelete} onTogglePin={togglePin.mutate} />)}
               </div>
@@ -211,8 +211,8 @@ function RouteComponent() {
         <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-[400px]">
           <DialogHeader>
             <div className="flex items-center gap-2 mb-2 text-left">
-              <div className="w-10 h-10 rounded-full bg-red-50 flex items-center justify-center shrink-0">
-                <AlertTriangleIcon className="w-5 h-5 text-red-600" />
+              <div className="w-10 h-10 rounded-full bg-rose-50 flex items-center justify-center shrink-0">
+                <AlertTriangleIcon className="w-5 h-5 text-rose-600" />
               </div>
               <DialogTitle className="text-xl">Delete this memory?</DialogTitle>
             </div>
@@ -228,7 +228,7 @@ function RouteComponent() {
             <Button
               variant="destructive"
               onClick={confirmDelete}
-              className="bg-red-600 hover:bg-red-700 text-white rounded-xl shadow-sm"
+              className="bg-rose-600 hover:bg-rose-700 text-white rounded-xl shadow-sm"
             >
               Delete memory
             </Button>

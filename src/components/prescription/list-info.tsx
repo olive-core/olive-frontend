@@ -331,7 +331,7 @@ const EditingItem = ({ item, index, title, setIsEditing, onUpdate, onRemove, edi
 const FIELD_INPUT = "h-11 text-base sm:h-9 sm:text-sm";
 
 const FieldLabel = ({ children }: { children: React.ReactNode }) => (
-    <p className="text-[10px] font-black text-slate-400 uppercase tracking-tighter">{children}</p>
+    <p className="text-[10px] font-black text-slate-500 uppercase tracking-tighter">{children}</p>
 );
 
 interface EditingItemActionsProps {

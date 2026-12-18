@@ -47,7 +47,7 @@ interface ProfileFormProps {
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
     return (
-        <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
+        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
             {children}
         </p>
     );

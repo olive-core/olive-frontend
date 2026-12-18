@@ -28,7 +28,7 @@ export default function DaySection({
                 <h2 className="text-sm font-semibold text-slate-700">
                     {getDayLabel(isoDate)}
                 </h2>
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-slate-500">
                     {consultations.length}
                     {consultations.length === 1 ? " record" : " records"}
                 </span>

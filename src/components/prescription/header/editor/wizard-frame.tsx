@@ -45,7 +45,7 @@ export default function WizardFrame({
             <div className="flex flex-col gap-2.5">
                 <div className="flex items-center gap-3">
                     <StepDots stepNumber={stepNumber} stepCount={stepCount} />
-                    <span className="text-xs font-medium text-slate-400">
+                    <span className="text-xs font-medium text-slate-500">
                         Step {stepNumber} of {stepCount}
                     </span>
                 </div>
@@ -62,7 +62,7 @@ export default function WizardFrame({
             <button
                 type="button"
                 onClick={onSkip}
-                className="self-center text-xs text-slate-400 underline-offset-2 hover:underline"
+                className="self-center text-xs text-slate-500 underline-offset-2 hover:underline"
             >
                 Skip for now
             </button>
