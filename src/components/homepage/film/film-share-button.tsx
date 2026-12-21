@@ -23,7 +23,7 @@ export default function FilmShareButton({ className }: { className?: string }) {
 
     const shareNatively = async () => {
         try {
-            await navigator.share({ title: "Olive, the film", text: FILM_SHARE_TEXT, url: filmShareUrl() });
+            await navigator.share({ title: "Olive", text: FILM_SHARE_TEXT, url: filmShareUrl() });
         } catch {
             // Closing the share sheet rejects too. Nothing to tell the person.
         }

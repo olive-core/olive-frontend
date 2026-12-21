@@ -23,7 +23,7 @@ export default function FilmPlayer({ open, onClose }: Props) {
                     className="fixed inset-0 z-[60] flex items-center justify-center bg-black outline-none"
                     onOpenAutoFocus={(event) => event.preventDefault()}
                 >
-                    <DialogPrimitive.Title className="sr-only">Olive, the film</DialogPrimitive.Title>
+                    <DialogPrimitive.Title className="sr-only">Olive film</DialogPrimitive.Title>
                     <PlayerBody />
                 </DialogPrimitive.Content>
             </DialogPrimitive.Portal>
