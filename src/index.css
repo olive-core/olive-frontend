@@ -184,6 +184,12 @@ html {
   body {
     @apply bg-background text-foreground overflow-x-clip;
   }
+
+  /* Tailwind 4 dropped the hand cursor on buttons. Anything clickable should feel clickable. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
 }
 
 /* HIDE SCROLLBAR */
