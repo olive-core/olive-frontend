@@ -1,22 +1,14 @@
-import { createFileRoute } from '@tanstack/react-router'
-import GetStartedSection from "@/components/homepage/get-started";
-import HeroSection from "@/components/homepage/hero";
-import InControlSection from "@/components/homepage/in-control";
-import LandingFooter from "@/components/homepage/landing-footer";
-import HomeNavbar from "@/components/homepage/navbar";
-import StepsSection from "@/components/homepage/steps";
-import StickyTryBar from "@/components/homepage/sticky-try-bar";
-import TryOliveSection from "@/components/homepage/try-olive";
-import { useAuthStore } from "@/stores/auth-store";
-import { useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useEffect } from "react";
+import HomePage from "@/components/homepage/home-page";
+import { useAuthStore } from "@/stores/auth-store";
 
 
 export const Route = createFileRoute('/')({
-    component: HomePage,
+    component: Landing,
 })
 
-function HomePage() {
+function Landing() {
 
     const { isLoggedIn, activeView } = useAuthStore();
     const navigate = useNavigate({ from: '/' })
@@ -27,16 +19,5 @@ function HomePage() {
         }
     }, [isLoggedIn, activeView, navigate]);
 
-    return (
-        <>
-            <HomeNavbar />
-            <HeroSection />
-            <StepsSection />
-            <TryOliveSection />
-            <InControlSection />
-            <GetStartedSection />
-            <LandingFooter />
-            <StickyTryBar />
-        </>
-    )
+    return <HomePage />
 }

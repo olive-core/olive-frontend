@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as TryRouteImport } from './routes/try'
 import { Route as NotFoundRouteImport } from './routes/not-found'
+import { Route as FilmRouteImport } from './routes/film'
 import { Route as ComingSoonRouteImport } from './routes/coming-soon'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as PatientRouteRouteImport } from './routes/patient/route'
@@ -55,6 +56,11 @@ const TryRoute = TryRouteImport.update({
 const NotFoundRoute = NotFoundRouteImport.update({
   id: '/not-found',
   path: '/not-found',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FilmRoute = FilmRouteImport.update({
+  id: '/film',
+  path: '/film',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ComingSoonRoute = ComingSoonRouteImport.update({
@@ -248,6 +254,7 @@ export interface FileRoutesByFullPath {
   '/patient': typeof PatientRouteRouteWithChildren
   '/about': typeof AboutRoute
   '/coming-soon': typeof ComingSoonRoute
+  '/film': typeof FilmRoute
   '/not-found': typeof NotFoundRoute
   '/try': typeof TryRoute
   '/enter-otp': typeof authEnterOtpRoute
@@ -283,6 +290,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/coming-soon': typeof ComingSoonRoute
+  '/film': typeof FilmRoute
   '/not-found': typeof NotFoundRoute
   '/try': typeof TryRoute
   '/enter-otp': typeof authEnterOtpRoute
@@ -323,6 +331,7 @@ export interface FileRoutesById {
   '/patient': typeof PatientRouteRouteWithChildren
   '/about': typeof AboutRoute
   '/coming-soon': typeof ComingSoonRoute
+  '/film': typeof FilmRoute
   '/not-found': typeof NotFoundRoute
   '/try': typeof TryRoute
   '/(auth)/enter-otp': typeof authEnterOtpRoute
@@ -363,6 +372,7 @@ export interface FileRouteTypes {
     | '/patient'
     | '/about'
     | '/coming-soon'
+    | '/film'
     | '/not-found'
     | '/try'
     | '/enter-otp'
@@ -398,6 +408,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/coming-soon'
+    | '/film'
     | '/not-found'
     | '/try'
     | '/enter-otp'
@@ -437,6 +448,7 @@ export interface FileRouteTypes {
     | '/patient'
     | '/about'
     | '/coming-soon'
+    | '/film'
     | '/not-found'
     | '/try'
     | '/(auth)/enter-otp'
@@ -477,6 +489,7 @@ export interface RootRouteChildren {
   PatientRouteRoute: typeof PatientRouteRouteWithChildren
   AboutRoute: typeof AboutRoute
   ComingSoonRoute: typeof ComingSoonRoute
+  FilmRoute: typeof FilmRoute
   NotFoundRoute: typeof NotFoundRoute
   TryRoute: typeof TryRoute
   CCodeRoute: typeof CCodeRoute
@@ -498,6 +511,13 @@ declare module '@tanstack/react-router' {
       path: '/not-found'
       fullPath: '/not-found'
       preLoaderRoute: typeof NotFoundRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/film': {
+      id: '/film'
+      path: '/film'
+      fullPath: '/film'
+      preLoaderRoute: typeof FilmRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/coming-soon': {
@@ -849,6 +869,7 @@ const rootRouteChildren: RootRouteChildren = {
   PatientRouteRoute: PatientRouteRouteWithChildren,
   AboutRoute: AboutRoute,
   ComingSoonRoute: ComingSoonRoute,
+  FilmRoute: FilmRoute,
   NotFoundRoute: NotFoundRoute,
   TryRoute: TryRoute,
   CCodeRoute: CCodeRoute,
