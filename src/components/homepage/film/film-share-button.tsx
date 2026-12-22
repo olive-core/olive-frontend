@@ -4,8 +4,9 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { cn } from "@/lib/utils";
 import { FILM_SHARE_TEXT, filmShareUrl } from "./film";
 
+// WhatsApp gets the link alone: its preview already shows the headline, so added text repeats it.
 const TARGETS = [
-    { label: "WhatsApp", href: (url: string) => `https://wa.me/?text=${encodeURIComponent(`${FILM_SHARE_TEXT} ${url}`)}` },
+    { label: "WhatsApp", href: (url: string) => `https://wa.me/?text=${encodeURIComponent(url)}` },
     { label: "Facebook", href: (url: string) => `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}` },
     { label: "LinkedIn", href: (url: string) => `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}` },
     { label: "X", href: (url: string) => `https://x.com/intent/post?text=${encodeURIComponent(FILM_SHARE_TEXT)}&url=${encodeURIComponent(url)}` },
