@@ -1,122 +1,134 @@
+import { CheckIcon, ChevronRightIcon } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
-import { formatTaka, planTotals, pluralizeConsultations } from "@/lib/subscription";
-import type { MembershipPlan, SubscriptionStatus } from "@/types/subscription";
+import { formatPlanPeriod, formatTaka } from "@/lib/subscription";
+import { cn } from "@/lib/utils";
+import type { MembershipPlan } from "@/types/subscription";
 
-import EarlyRenewalNotice from "./early-renewal-notice";
+// Every plan includes all of Olive; plans differ only in their allowance.
+const PLAN_FEATURES = [
+    "Ambient Olive AI (Scribe & Copilot)",
+    "Prescriptions & clinical notes",
+    "Electronic patient records & Memory",
+    "Clinical insights",
+    "Prescription sharing via SMS",
+];
 
-function formatPerConsultation(plan: MembershipPlan): string {
-    const perConsultation = plan.price / plan.consultations;
-    return `৳${perConsultation.toLocaleString("en-BD", { maximumFractionDigits: 2 })} per consultation`;
-}
-
-function PlanOption({ plan, selected, onSelect }: { plan: MembershipPlan; selected: boolean; onSelect: () => void }) {
+function FeatureList({ className }: { className?: string }) {
     return (
-        <button
-            type="button"
-            onClick={onSelect}
-            aria-pressed={selected}
-            className={`w-full cursor-pointer rounded-2xl border-2 p-4 text-left transition ${
-                selected ? "border-brand-500 bg-brand-50" : "border-slate-200 hover:border-slate-300"
-            }`}
-        >
-            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                <span className="font-semibold text-slate-800">{plan.name}</span>
-                <span className="text-xl font-bold text-slate-900">{formatTaka(plan.price)}</span>
-            </div>
-            <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm text-slate-500">
-                <span>
-                    {pluralizeConsultations(plan.consultations)} · {plan.validity_days} days
-                </span>
-                <span>{formatPerConsultation(plan)}</span>
-            </div>
-            {plan.tagline && <p className="mt-2 text-sm font-medium text-brand-700">{plan.tagline}</p>}
-        </button>
+        <ul className={cn("space-y-3", className)}>
+            {PLAN_FEATURES.map((feature) => (
+                <li key={feature} className="flex gap-3 text-sm leading-6 text-slate-700">
+                    <CheckIcon className="mt-1 size-4 shrink-0 text-brand-600" />
+                    {feature}
+                </li>
+            ))}
+        </ul>
     );
 }
 
-function MonthOptions({ options, value, onChange }: { options: number[]; value: number; onChange: (months: number) => void }) {
+function PlanBadge({ text }: { text: string }) {
     return (
-        <div>
-            <p className="mb-2 text-sm font-medium text-slate-600">Months</p>
-            <div className="grid grid-cols-4 gap-2">
-                {options.map((option) => (
-                    <button
-                        key={option}
-                        type="button"
-                        onClick={() => onChange(option)}
-                        aria-pressed={value === option}
-                        aria-label={`${option} month${option === 1 ? "" : "s"}`}
-                        className={`min-h-11 cursor-pointer rounded-xl border-2 py-2 text-center transition ${
-                            value === option
-                                ? "border-brand-500 bg-brand-50 text-brand-700"
-                                : "border-slate-200 text-slate-600 hover:border-slate-300"
-                        }`}
-                    >
-                        <span className="block text-lg font-semibold">{option}</span>
-                    </button>
-                ))}
-            </div>
-        </div>
+        <span className="inline-flex rounded-full bg-brand-50 px-2.5 py-1 text-xs font-medium text-brand-700">{text}</span>
+    );
+}
+
+// The plan carrying a badge (Founding Cohort's "Limited enrollment") is the one featured.
+function isFeatured(plan: MembershipPlan): boolean {
+    return Boolean(plan.tagline);
+}
+
+function PlanCard({ plan, onSelect }: { plan: MembershipPlan; onSelect: () => void }) {
+    const featured = isFeatured(plan);
+    const period = formatPlanPeriod(plan);
+    return (
+        <article
+            className={cn(
+                "flex flex-col rounded-3xl border bg-white p-6",
+                featured ? "border-2 border-brand-500 shadow-sm" : "border-slate-200",
+            )}
+        >
+            <div className="h-7">{plan.tagline && <PlanBadge text={plan.tagline} />}</div>
+            <h3 className="mt-3 text-lg font-semibold text-slate-900">{plan.name}</h3>
+            <p className="mt-3 text-slate-500">
+                <span className="text-3xl font-bold tracking-tight text-slate-900">{formatTaka(plan.price)}</span> / {period}
+            </p>
+            <p className="mt-3 font-medium text-brand-700">
+                {plan.consultations.toLocaleString("en-BD")} consultations / {period}
+            </p>
+            <hr className="my-5 border-slate-100" />
+            <p className="font-semibold text-slate-900">Full access to Olive</p>
+            <FeatureList className="mt-4 flex-1" />
+            <Button
+                size="lg"
+                variant={featured ? "default" : "secondary"}
+                className="mt-6 min-h-11 w-full"
+                onClick={onSelect}
+            >
+                {featured ? `Join ${plan.name}` : "Select plan"}
+            </Button>
+        </article>
+    );
+}
+
+function PlanRow({ plan, onSelect }: { plan: MembershipPlan; onSelect: () => void }) {
+    const period = formatPlanPeriod(plan);
+    return (
+        <li>
+            <button
+                type="button"
+                onClick={onSelect}
+                className="flex min-h-16 w-full cursor-pointer items-center gap-3 px-4 py-3.5 text-left transition active:bg-slate-50"
+            >
+                <span className="min-w-0 flex-1">
+                    <span className="flex flex-wrap items-center gap-2">
+                        <span className="font-semibold text-slate-900">{plan.name}</span>
+                        {plan.tagline && <PlanBadge text={plan.tagline} />}
+                    </span>
+                    <span className="mt-0.5 block text-sm text-brand-700">
+                        {plan.consultations.toLocaleString("en-BD")} consultations / {period}
+                    </span>
+                </span>
+                <span className="shrink-0 text-right">
+                    <span className="block font-semibold text-slate-900">{formatTaka(plan.price)}</span>
+                    <span className="block text-xs text-slate-500">/ {period}</span>
+                </span>
+                <ChevronRightIcon className="size-4 shrink-0 text-slate-400" />
+            </button>
+        </li>
     );
 }
 
 interface PlanPickerProps {
-    status: SubscriptionStatus;
-    planCode: string | null;
-    months: number;
-    onPlanChange: (planCode: string) => void;
-    onMonthsChange: (months: number) => void;
-    onContinue: () => void;
+    plans: MembershipPlan[];
+    onSelect: (planCode: string) => void;
 }
 
-export default function PlanPicker({ status, planCode, months, onPlanChange, onMonthsChange, onContinue }: PlanPickerProps) {
-    const plan = status.plans.find((option) => option.code === planCode);
-    const totals = plan ? planTotals(plan, months) : null;
-
+// Wide screens compare plans side by side; a phone gets a tappable list and the
+// shared features once, instead of the same five lines repeated under every plan.
+export default function PlanPicker({ plans, onSelect }: PlanPickerProps) {
     return (
-        <div className="space-y-5">
-            <div>
-                <h3 className="text-lg font-semibold text-slate-800">Choose a plan</h3>
-                <p className="mt-1 text-sm text-slate-500">Every plan includes all of Olive. Plans differ only in how many consultations they include.</p>
-            </div>
+        <div>
+            <h3 className="text-lg font-semibold text-slate-800">Choose a plan</h3>
 
-            <div className="space-y-3">
-                {status.plans.map((option) => (
-                    <PlanOption
-                        key={option.code}
-                        plan={option}
-                        selected={option.code === planCode}
-                        onSelect={() => onPlanChange(option.code)}
-                    />
+            <div className="mt-4 hidden gap-4 xl:grid xl:grid-cols-3">
+                {plans.map((plan) => (
+                    <PlanCard key={plan.code} plan={plan} onSelect={() => onSelect(plan.code)} />
                 ))}
             </div>
 
-            {status.month_options.length > 1 && (
-                <MonthOptions
-                    options={status.month_options}
-                    value={months}
-                    onChange={onMonthsChange}
-                />
-            )}
-
-            {totals && (
-                <div className="space-y-1 border-t border-slate-100 pt-4">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                        <span className="text-sm text-slate-500">Total</span>
-                        <span className="text-xl font-bold text-slate-900">{formatTaka(totals.amount)}</span>
-                    </div>
-                    <p className="text-sm text-slate-500">
-                        {pluralizeConsultations(totals.consultations)} for {totals.validityDays} days from approval, or until
-                        they&apos;re used, whichever comes first. Unused consultations expire at the end.
-                    </p>
-                </div>
-            )}
-
-            <EarlyRenewalNotice status={status} />
-
-            <Button className="min-h-11 w-full" size="lg" disabled={!plan} onClick={onContinue}>
-                Continue to payment
-            </Button>
+            <div className="mt-3 space-y-5 xl:hidden">
+                <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+                    {plans.map((plan) => (
+                        <PlanRow key={plan.code} plan={plan} onSelect={() => onSelect(plan.code)} />
+                    ))}
+                </ul>
+                <section aria-label="Included in every plan" className="rounded-2xl border border-slate-200 bg-white px-4 py-4">
+                    <p className="font-semibold text-slate-900">Full access to Olive</p>
+                    <p className="text-sm text-slate-500">Included in every plan</p>
+                    <FeatureList className="mt-3" />
+                </section>
+            </div>
         </div>
     );
 }

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useSubscriptionStatus } from "@/hooks/use-subscription";
 import { CONTACT_EMAIL, CONTACT_WHATSAPP_DISPLAY, whatsappContactUrl } from "@/lib/contact";
 import { formatTaka, formatUntilDate, planTotals, pluralizeConsultations } from "@/lib/subscription";
-import type { PendingPayment } from "@/types/subscription";
+import type { PendingPayment, SubscriptionStatus } from "@/types/subscription";
 
 import EarlyRenewalNotice from "./early-renewal-notice";
 import MembershipSummary from "./membership-summary";
@@ -13,8 +13,23 @@ import PaidClaimForm from "./paid-claim-form";
 import PaymentHistory from "./payment-history";
 import PaymentInstructions from "./payment-instructions";
 import PlanPicker from "./plan-picker";
+import PlanReview from "./plan-review";
 
-type Step = "choose" | "instructions" | "claim";
+type Step = "choose" | "review" | "instructions" | "claim";
+
+const PREVIOUS_STEP: Record<Exclude<Step, "choose">, Step> = {
+    review: "choose",
+    instructions: "review",
+    claim: "instructions",
+};
+
+// Status, payment steps and history read best at a phone-like width; only the plan
+// comparison spreads across the page.
+const NARROW = "w-full max-w-xl";
+
+function StepCard({ children }: { children: React.ReactNode }) {
+    return <div className={`${NARROW} rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6`}>{children}</div>;
+}
 
 function PendingReview({ pending }: { pending: PendingPayment }) {
     const months = `${pending.months} month${pending.months === 1 ? "" : "s"}`;
@@ -23,9 +38,9 @@ function PendingReview({ pending }: { pending: PendingPayment }) {
             <ClockIcon className="size-12 text-brand-500" />
             <h3 className="text-lg font-semibold text-slate-800">Payment under review</h3>
             <p className="max-w-sm text-sm text-slate-500">
-                We&apos;ve received your {formatTaka(pending.amount)} payment for {pending.plan_name ?? "a membership"} ({months}),
-                submitted on {formatUntilDate(pending.created_at)}. You&apos;ll get an SMS as soon as it&apos;s approved, and your
-                consultations become available then.
+                We&apos;ve received your payment approval request for {pending.plan_name ?? "a membership"} ({months},{" "}
+                {formatTaka(pending.amount)}), submitted on {formatUntilDate(pending.created_at)}. We&apos;ll check it against our
+                bKash records and send you an SMS once it&apos;s approved. Your consultations become available then.
             </p>
         </div>
     );
@@ -88,7 +103,11 @@ export default function MembershipPanel() {
     const pending = status.pending_payment;
     const plan = status.plans.find((option) => option.code === planCode);
     const totals = plan ? planTotals(plan, months) : null;
-    const goBack = () => setStep(step === "claim" ? "instructions" : "choose");
+
+    const choosePlan = (code: string) => {
+        setPlanCode(code);
+        setStep("review");
+    };
 
     const finishClaim = async () => {
         await refetch();
@@ -96,56 +115,64 @@ export default function MembershipPanel() {
         setPlanCode(null);
     };
 
-    return (
-        <div className="mx-auto w-full max-w-xl space-y-6">
-            <MembershipSummary status={status} />
+    const backButton = step !== "choose" && (
+        <button
+            type="button"
+            onClick={() => setStep(PREVIOUS_STEP[step])}
+            className="mb-4 inline-flex min-h-11 cursor-pointer items-center gap-1 text-sm text-slate-500 transition hover:text-slate-700"
+        >
+            <ArrowLeftIcon className="size-4" /> Back
+        </button>
+    );
 
-            <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
-                {pending && <PendingReview pending={pending} />}
+    function renderPurchase(current: SubscriptionStatus) {
+        if (pending) return <StepCard><PendingReview pending={pending} /></StepCard>;
+        if (current.plans.length === 0) return <StepCard><NoPlansOpen /></StepCard>;
+        if (step === "choose" || !plan || !totals) return <PlanPicker plans={current.plans} onSelect={choosePlan} />;
 
-                {!pending && status.plans.length === 0 && <NoPlansOpen />}
-
-                {!pending && step !== "choose" && (
-                    <button
-                        type="button"
-                        onClick={goBack}
-                        className="mb-4 inline-flex min-h-11 cursor-pointer items-center gap-1 text-sm text-slate-500 transition hover:text-slate-700"
-                    >
-                        <ArrowLeftIcon className="size-4" /> Back
-                    </button>
-                )}
-
-                {!pending && status.plans.length > 0 && step === "choose" && (
-                    <PlanPicker
-                        status={status}
-                        planCode={planCode}
+        return (
+            <StepCard>
+                {backButton}
+                {step === "review" && (
+                    <PlanReview
+                        status={current}
+                        plan={plan}
                         months={months}
-                        onPlanChange={setPlanCode}
                         onMonthsChange={setMonths}
                         onContinue={() => setStep("instructions")}
                     />
                 )}
-
-                {!pending && plan && totals && step === "instructions" && (
+                {step === "instructions" && (
                     <div className="space-y-4">
                         <PaymentInstructions
-                            bkashNumber={status.bkash_number}
+                            bkashNumber={current.bkash_number}
                             amount={totals.amount}
                             purchaseLabel={`${plan.name}, ${months} month${months === 1 ? "" : "s"}: ${pluralizeConsultations(totals.consultations)} for ${totals.validityDays} days.`}
                             onPaid={() => setStep("claim")}
                         />
-                        <EarlyRenewalNotice status={status} />
+                        <EarlyRenewalNotice status={current} />
                     </div>
                 )}
+                {step === "claim" && <PaidClaimForm planCode={plan.code} months={months} onSubmitted={finishClaim} />}
+            </StepCard>
+        );
+    }
 
-                {!pending && plan && step === "claim" && (
-                    <PaidClaimForm planCode={plan.code} months={months} onSubmitted={finishClaim} />
-                )}
+    return (
+        <div className="w-full space-y-6">
+            <div className={NARROW}>
+                <MembershipSummary status={status} />
             </div>
 
-            <PaymentHistory />
+            {renderPurchase(status)}
 
-            <ContactHelp />
+            <div className={NARROW}>
+                <PaymentHistory />
+            </div>
+
+            <div className={NARROW}>
+                <ContactHelp />
+            </div>
         </div>
     );
 }

@@ -94,7 +94,7 @@ export async function runPageChecks() {
   await unmount();
 
   const plans = [
-    { code: 'founding', name: 'Founding Cohort', price: 799, consultations: 100, validity_days: 30, tagline: 'Exclusive pricing for our founding physicians. Limited enrollment available.' },
+    { code: 'founding', name: 'Founding Cohort', price: 799, consultations: 100, validity_days: 30, tagline: 'Limited enrollment' },
     { code: 'professional', name: 'Professional', price: 6249, consultations: 250, validity_days: 30, tagline: null },
   ];
   const membershipStatus = {
@@ -106,15 +106,16 @@ export async function runPageChecks() {
   responses.set('/subscription/doctor-test/payments', []);
   unmount = await mount(<MembershipPanel />);
   assert.ok(document.body.textContent?.includes('12 of 100 consultations left'));
-  assert.ok(document.body.textContent?.includes('৳7.99 per consultation'));
-  assert.ok(button('Continue to payment').disabled);
-  await click(button('Founding Cohort'));
+  assert.ok(document.body.textContent?.includes('100 consultations / month'));
+  assert.ok(document.body.textContent?.includes('Ambient Olive AI (Scribe & Copilot)'));
+  assert.equal(button('Continue to payment'), undefined);
+  await click(button('Join Founding Cohort'));
   await click(document.querySelector('[aria-label="3 months"]')!);
-  assert.equal(button('Founding Cohort').getAttribute('aria-pressed'), 'true');
+  assert.equal(document.querySelector('[aria-label="3 months"]')!.getAttribute('aria-pressed'), 'true');
   assert.ok(document.body.textContent?.includes('৳2,397'));
   assert.ok(document.body.textContent?.includes('300 consultations for 90 days'));
   assert.ok(document.querySelector('[role="note"]')?.textContent?.includes('12 consultations'));
-  console.log('PASS: plan and months carry the right total, allowance and validity, with the early-renewal warning');
+  console.log('PASS: choosing a plan then months carries the right total, allowance and validity, with the early-renewal warning');
   await click(button('Continue to payment'));
   assert.ok(document.body.textContent?.includes('৳2,397'));
   await click(button('paid'));

@@ -35,6 +35,11 @@ export function pluralizeConsultations(count: number): string {
     return `${count.toLocaleString("en-BD")} consultation${count === 1 ? "" : "s"}`;
 }
 
+// Plans run 30 days, which doctors read as a month.
+export function formatPlanPeriod(plan: MembershipPlan): string {
+    return plan.validity_days === 30 ? "month" : `${plan.validity_days} days`;
+}
+
 // Buying several months multiplies both the allowance and the validity.
 export function planTotals(plan: MembershipPlan, months: number) {
     return {
