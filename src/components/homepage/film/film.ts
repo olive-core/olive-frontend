@@ -21,7 +21,7 @@ export const FILM_SOURCES: Record<FilmCut, { film: string; preview: string; post
 
 export const PORTRAIT_QUERY = "(orientation: portrait)";
 
-export const FILM_SHARE_TEXT = "Talk to your patient. Olive drafts the prescription.";
+export const FILM_SHARE_TEXT = "Talk to your patient in Bangla, English or both. Olive drafts the prescription in clinical English.";
 
 export function filmShareUrl(): string {
     return `${window.location.origin}${FILM_PATH}`;

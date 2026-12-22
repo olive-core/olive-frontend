@@ -36,7 +36,6 @@ export type ApiCheckUserResponse = { exists: boolean; accounts: ApiAccounts };
 
 export type SendOtpResponse = {
     message: string;
-    user_id: string;
 };
 
 export type VerifyOtpResponse = {

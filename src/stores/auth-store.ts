@@ -112,8 +112,8 @@ export const useAuthStore = create<AuthStoreType>()(
             },
 
             sendOtp: async (phone: string) => {
-                const res = await api.post<SendOtpResponse>(`/auth/send-otp`, { phone });
-                set({ phoneNumber: phone, userId: res.data?.user_id });
+                await api.post<SendOtpResponse>(`/auth/send-otp`, { phone });
+                set({ phoneNumber: phone });
             },
 
             verifyOtp: async (phone: string, otp: string, view?: ActiveView, patientId?: string) => {
