@@ -11,16 +11,39 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 import { useSubscriptionGate } from "@/stores/subscription-gate-store";
+import type { SubscriptionStatus } from "@/types/subscription";
+
+// Patient records stay open whatever the reason; only starting a new consultation stops.
+function describeBlock(blocked: SubscriptionStatus | null) {
+    if (blocked?.pending_payment) {
+        return {
+            title: "Your payment is under review",
+            description: "You can start new consultations as soon as it's approved. We'll send you an SMS.",
+        };
+    }
+    if (blocked?.lock_reason === "allowance_used") {
+        return {
+            title: "You've used all your consultations",
+            description: "Renew your membership to start a new consultation. Your patient records remain available.",
+        };
+    }
+    if (blocked?.lock_reason === "expired") {
+        return {
+            title: "Your membership has expired",
+            description: "Renew your membership to start a new consultation. Your patient records remain available.",
+        };
+    }
+    return {
+        title: "Your free trial has ended",
+        description: "Choose a plan to start a new consultation. Your patient records remain available.",
+    };
+}
 
 export default function SubscriptionBlockedDialog() {
     const { blocked, clear } = useSubscriptionGate();
     const navigate = useNavigate();
 
-    const expired = Boolean(blocked?.subscription_until);
-    const title = expired ? "Your membership has expired" : "Your free trial has ended";
-    const description = expired
-        ? "Renew your membership to start a new consultation."
-        : "Activate your Olive membership to start a new consultation.";
+    const { title, description } = describeBlock(blocked);
 
     const goToBilling = () => {
         clear();

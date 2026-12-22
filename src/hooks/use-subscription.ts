@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import api from "@/lib/axios";
 import { useAuthStore } from "@/stores/auth-store";
-import type { PaymentClaim, SubscriptionStatus } from "@/types/subscription";
+import type { PaymentClaim, PaymentHistoryEntry, SubscriptionStatus } from "@/types/subscription";
 
 export function useSubscriptionStatus() {
     const userId = useAuthStore((s) => s.userId);
@@ -12,6 +12,19 @@ export function useSubscriptionStatus() {
         enabled: Boolean(userId),
         queryFn: async () => {
             const res = await api.get<SubscriptionStatus>(`/subscription/${userId}`);
+            return res.data;
+        },
+    });
+}
+
+export function usePaymentHistory() {
+    const userId = useAuthStore((s) => s.userId);
+
+    return useQuery({
+        queryKey: ["subscription", userId, "payments"],
+        enabled: Boolean(userId),
+        queryFn: async () => {
+            const res = await api.get<PaymentHistoryEntry[]>(`/subscription/${userId}/payments`);
             return res.data;
         },
     });

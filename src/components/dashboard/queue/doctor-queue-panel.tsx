@@ -19,6 +19,8 @@ import { chamberLabel, chamberRoom, type QueueEntry } from "@/types/attendant-qu
 import { useActiveChamberStore, useLastChamberId } from "@/stores/active-chamber-store";
 import { useAuthStore } from "@/stores/auth-store";
 import { cn, handleError } from "@/lib/utils";
+import { getSubscriptionStatusFromError, isSubscriptionBlocked } from "@/lib/subscription";
+import { useSubscriptionGate } from "@/stores/subscription-gate-store";
 import {
     eligibleFollowUpSources,
     usePatientConsultations,
@@ -51,6 +53,7 @@ export default function DoctorQueuePanel({ onStateChange }: DoctorQueuePanelProp
     const storedChamberId = useLastChamberId(userId ?? undefined);
     const [chamberId, setChamberId] = useState<string | null>(null);
     const canStartConsultation = useConsultationStartGuard();
+    const showSubscriptionGate = useSubscriptionGate((s) => s.show);
     const [starting, setStarting] = useState(false);
     const [startingSourceSessionId, setStartingSourceSessionId] = useState<string | null>(null);
     const [modeOpen, setModeOpen] = useState(false);
@@ -137,6 +140,10 @@ export default function DoctorQueuePanel({ onStateChange }: DoctorQueuePanelProp
                 params: { userId: entry.patient_id, consultationId: session_id },
             });
         } catch (error) {
+            if (isSubscriptionBlocked(error)) {
+                showSubscriptionGate(getSubscriptionStatusFromError(error));
+                return;
+            }
             handleError(error, "Could not start consultation");
         } finally {
             setStarting(false);

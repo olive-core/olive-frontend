@@ -7,6 +7,7 @@ import { formatTaka } from "@/lib/subscription";
 interface PaymentInstructionsProps {
     bkashNumber: string;
     amount: number;
+    purchaseLabel: string;
     onPaid: () => void;
 }
 
@@ -32,13 +33,15 @@ function CopyableRow({ label, value }: { label: string; value: string }) {
     );
 }
 
-export default function PaymentInstructions({ bkashNumber, amount, onPaid }: PaymentInstructionsProps) {
+export default function PaymentInstructions({ bkashNumber, amount, purchaseLabel, onPaid }: PaymentInstructionsProps) {
     return (
         <div className="space-y-4">
             <div>
                 <h3 className="break-words font-semibold text-slate-800">Send payment via bKash</h3>
-                <p className="text-sm text-slate-500">
-                    Use <span className="font-semibold text-slate-700">Send Money</span> to the number below, then confirm.
+                <p className="text-sm text-slate-500">{purchaseLabel}</p>
+                <p className="mt-2 text-sm text-slate-500">
+                    Use <span className="font-semibold text-slate-700">Send Money</span> to the number below, then enter the
+                    transaction ID from your bKash confirmation.
                 </p>
             </div>
 

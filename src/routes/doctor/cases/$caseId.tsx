@@ -19,7 +19,7 @@ function CasePage() {
     const [shareOpen, setShareOpen] = useState(false);
     const [codeEntryOpen, setCodeEntryOpen] = useState(false);
     const navigate = useNavigate();
-    const { start, startingSourceSessionId, graceDialog } = useStartConsultation();
+    const { start, startingSourceSessionId } = useStartConsultation();
 
     return (
         <div className="pb-10">
@@ -99,7 +99,6 @@ function CasePage() {
             {patientCase?.consultations.length === 1 && <ConsultationDetailContent key={patientCase.prescription_id} prescriptionId={patientCase.prescription_id} embedded />}
             {patientCase?.case_code && <CaseShareDialog prescriptionId={patientCase.prescription_id} open={shareOpen} onOpenChange={setShareOpen} />}
             <OpenCaseDialog open={codeEntryOpen} onOpenChange={setCodeEntryOpen} />
-            {graceDialog}
         </div>
     );
 }

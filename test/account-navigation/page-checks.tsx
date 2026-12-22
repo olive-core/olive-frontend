@@ -93,19 +93,51 @@ export async function runPageChecks() {
   console.log('PASS: mobile and desktop question selection stay synchronized; collapsing filters keeps applied filters visible');
   await unmount();
 
-  responses.set('/subscription/doctor-test', { state: 'trial', consultations_remaining: 8, trial_limit: 10, price: 1000, prepay_months: [1, 3, 6, 12], bkash_number: '01700000000' });
+  const plans = [
+    { code: 'founding', name: 'Founding Cohort', price: 799, consultations: 100, validity_days: 30, tagline: 'Exclusive pricing for our founding physicians. Limited enrollment available.' },
+    { code: 'professional', name: 'Professional', price: 6249, consultations: 250, validity_days: 30, tagline: null },
+  ];
+  const membershipStatus = {
+    state: 'active', allowed: true, lock_reason: null, nudge_level: 'none', consultations_used: 88, consultations_remaining: 12, trial_limit: 15,
+    membership: { plan_code: 'founding', plan_name: 'Founding Cohort', consultations: 100, consultations_used: 88, consultations_remaining: 12, starts_at: '2027-01-01', ends_at: '2027-01-31' },
+    plans, month_options: [1, 3, 6, 12], currency: 'BDT', bkash_number: '01700000000', pending_payment: null,
+  };
+  responses.set('/subscription/doctor-test', membershipStatus);
+  responses.set('/subscription/doctor-test/payments', []);
   unmount = await mount(<MembershipPanel />);
-  await click(button('3months'));
-  assert.equal(button('3months').getAttribute('aria-pressed'), 'true');
+  assert.ok(document.body.textContent?.includes('12 of 100 consultations left'));
+  assert.ok(document.body.textContent?.includes('৳7.99 per consultation'));
+  assert.ok(button('Continue to payment').disabled);
+  await click(button('Founding Cohort'));
+  await click(document.querySelector('[aria-label="3 months"]')!);
+  assert.equal(button('Founding Cohort').getAttribute('aria-pressed'), 'true');
+  assert.ok(document.body.textContent?.includes('৳2,397'));
+  assert.ok(document.body.textContent?.includes('300 consultations for 90 days'));
+  assert.ok(document.querySelector('[role="note"]')?.textContent?.includes('12 consultations'));
+  console.log('PASS: plan and months carry the right total, allowance and validity, with the early-renewal warning');
   await click(button('Continue to payment'));
-  assert.ok(document.body.textContent?.includes('3,000'));
-  console.log('PASS: duration selection carries the correct total into payment instructions');
+  assert.ok(document.body.textContent?.includes('৳2,397'));
+  await click(button('paid'));
+  const [txnInput, senderInput] = [...document.querySelectorAll('input')];
+  await act(async () => {
+    for (const [input, value] of [[txnInput, '8N7A6B5C4D'], [senderInput, '01700000001']] as const) {
+      Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')!.set!.call(input, value);
+      input.dispatchEvent(new window.Event('input', { bubbles: true }));
+    }
+  });
+  writes.length = 0;
+  await act(async () => { document.querySelector('form')!.dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true })); });
+  await flush();
+  assert.deepEqual(writes[0], { url: '/subscription/doctor-test/claim', payload: { plan_code: 'founding', months: 3, method: 'bkash', txn_ref: '8N7A6B5C4D', sender_msisdn: '01700000001' } });
+  console.log('PASS: the claim sends the plan and months, never a client-side amount');
   await unmount();
 
-  responses.set('/subscription/doctor-test', { state: 'trial', consultations_remaining: 8, trial_limit: 10, price: 1000, prepay_months: [1, 3, 6, 12], pending_payment: { amount: 3000, months: 3, created_at: '2026-09-01' } });
+  responses.set('/subscription/doctor-test', { ...membershipStatus, pending_payment: { plan_name: 'Founding Cohort', amount: 2397, months: 3, consultations: 300, created_at: '2027-01-20' } });
+  responses.set('/subscription/doctor-test/payments', [{ id: 1, plan_name: 'Founding Cohort', months: 3, amount: 2397, consultations: 300, status: 'claimed', txn_ref: '8N7A6B5C4D', created_at: '2027-01-20', membership_starts_at: null, membership_ends_at: null }]);
   unmount = await mount(<MembershipPanel />);
   assert.ok(document.body.textContent?.includes('Payment under review'));
   assert.equal(button('Continue to payment'), undefined);
+  assert.ok(document.body.textContent?.includes('Payment history'));
   console.log('PASS: pending payment has one status view without a competing payment action');
   await unmount();
 

@@ -33,7 +33,7 @@ interface PatientInfoProps {
 
 export default function PatientInfo({ userId: patientId, phone, setShowContent }: PatientInfoProps) {
 
-    const { start, startingId, startingSourceSessionId, graceDialog } = useStartConsultation();
+    const { start, startingId, startingSourceSessionId } = useStartConsultation();
     const [pickerOpen, setPickerOpen] = useState(false);
     const userId = useAuthStore((state) => state.userId);
 
@@ -154,7 +154,6 @@ export default function PatientInfo({ userId: patientId, phone, setShowContent }
                 startingSessionId={startingSourceSessionId}
                 onStart={(source) => start(patientId, contactPhone, source.session_id)}
             />
-            {graceDialog}
         </div>
     )
 }

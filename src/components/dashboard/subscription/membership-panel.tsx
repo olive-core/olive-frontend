@@ -1,24 +1,64 @@
-import { ArrowLeftIcon, CheckCircle2Icon, ClockIcon, MailIcon, MessageCircleIcon } from "lucide-react";
+import { ArrowLeftIcon, ClockIcon, MailIcon, MessageCircleIcon } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { useSubscriptionStatus } from "@/hooks/use-subscription";
 import { CONTACT_EMAIL, CONTACT_WHATSAPP_DISPLAY, whatsappContactUrl } from "@/lib/contact";
-import { formatTaka, formatUntilDate } from "@/lib/subscription";
+import { formatTaka, formatUntilDate, planTotals, pluralizeConsultations } from "@/lib/subscription";
+import type { PendingPayment } from "@/types/subscription";
 
+import EarlyRenewalNotice from "./early-renewal-notice";
+import MembershipSummary from "./membership-summary";
 import PaidClaimForm from "./paid-claim-form";
+import PaymentHistory from "./payment-history";
 import PaymentInstructions from "./payment-instructions";
+import PlanPicker from "./plan-picker";
 
-type Step = "overview" | "instructions" | "claim" | "done";
+type Step = "choose" | "instructions" | "claim";
 
-const SELF_SERVICE_SUBSCRIPTIONS_ENABLED =
-    import.meta.env.VITE_SUBSCRIPTION_SELF_SERVICE_ENABLED === "true";
-
-function StatusSummary({ label, value }: { label: string; value: string }) {
+function PendingReview({ pending }: { pending: PendingPayment }) {
+    const months = `${pending.months} month${pending.months === 1 ? "" : "s"}`;
     return (
-        <div className="rounded-2xl border border-brand-100 bg-brand-50/60 px-5 py-4">
-            <p className="text-xs font-medium uppercase tracking-wide text-brand-700/70">{label}</p>
-            <p className="mt-1 text-lg font-semibold text-brand-800">{value}</p>
+        <div className="flex flex-col items-center gap-3 py-6 text-center">
+            <ClockIcon className="size-12 text-brand-500" />
+            <h3 className="text-lg font-semibold text-slate-800">Payment under review</h3>
+            <p className="max-w-sm text-sm text-slate-500">
+                We&apos;ve received your {formatTaka(pending.amount)} payment for {pending.plan_name ?? "a membership"} ({months}),
+                submitted on {formatUntilDate(pending.created_at)}. You&apos;ll get an SMS as soon as it&apos;s approved, and your
+                consultations become available then.
+            </p>
+        </div>
+    );
+}
+
+function NoPlansOpen() {
+    return (
+        <p className="py-6 text-center text-sm text-slate-500">
+            No plans are open right now. Please contact us and we&apos;ll set up your membership.
+        </p>
+    );
+}
+
+function ContactHelp() {
+    return (
+        <div className="flex flex-col items-center gap-1 text-center text-sm text-slate-500">
+            <span>Need help with payment?</span>
+            <div className="flex flex-wrap justify-center gap-x-4">
+                <a
+                    href={whatsappContactUrl("Hello, I need help with my Olive membership.")}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex min-h-11 items-center gap-1.5 underline-offset-4 hover:text-slate-700 hover:underline"
+                >
+                    <MessageCircleIcon className="size-4" /> WhatsApp {CONTACT_WHATSAPP_DISPLAY}
+                </a>
+                <a
+                    href={`mailto:${CONTACT_EMAIL}?subject=Olive%20membership`}
+                    className="inline-flex min-h-11 items-center gap-1.5 underline-offset-4 hover:text-slate-700 hover:underline"
+                >
+                    <MailIcon className="size-4" /> {CONTACT_EMAIL}
+                </a>
+            </div>
         </div>
     );
 }
@@ -26,38 +66,46 @@ function StatusSummary({ label, value }: { label: string; value: string }) {
 export default function MembershipPanel() {
     const { data: status, isLoading, isError, refetch } = useSubscriptionStatus();
 
-    const [step, setStep] = useState<Step>("overview");
+    const [step, setStep] = useState<Step>("choose");
+    const [planCode, setPlanCode] = useState<string | null>(null);
     const [months, setMonths] = useState(1);
 
-    const goBack = () => setStep(step === "claim" ? "instructions" : "overview");
-
-    if (isError) return <div role="alert" className="rounded-2xl border border-slate-200 p-5 text-sm text-slate-600">Your membership couldn’t load.<Button variant="outline" className="mt-3 min-h-11" onClick={() => refetch()}>Try again</Button></div>;
+    if (isError) {
+        return (
+            <div role="alert" className="rounded-2xl border border-slate-200 p-5 text-sm text-slate-600">
+                Your membership couldn’t load.
+                <Button variant="outline" className="mt-3 min-h-11" onClick={() => refetch()}>
+                    Try again
+                </Button>
+            </div>
+        );
+    }
 
     if (isLoading || !status) {
         return <div className="h-40 animate-pulse rounded-3xl bg-slate-100" />;
     }
 
-    const price = status.price ?? 0;
-    const amount = price * months;
     const pending = status.pending_payment;
+    const plan = status.plans.find((option) => option.code === planCode);
+    const totals = plan ? planTotals(plan, months) : null;
+    const goBack = () => setStep(step === "claim" ? "instructions" : "choose");
 
-    const summaryValue =
-        status.state === "active"
-            ? `Active until ${formatUntilDate(status.subscription_until)}`
-            : status.state === "trial"
-                ? `${status.consultations_remaining} of ${status.trial_limit} free consultations left`
-                : status.state === "grace"
-                    ? `Expired — contact us to renew`
-                    : status.subscription_until
-                        ? `Membership expired. Renew to continue`
-                        : `Trial ended. Activate to continue.`;
+    const finishClaim = async () => {
+        await refetch();
+        setStep("choose");
+        setPlanCode(null);
+    };
 
     return (
         <div className="mx-auto w-full max-w-xl space-y-6">
-            <StatusSummary label="Your membership" value={summaryValue} />
+            <MembershipSummary status={status} />
 
             <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
-                {SELF_SERVICE_SUBSCRIPTIONS_ENABLED && !pending && (step === "instructions" || step === "claim") && (
+                {pending && <PendingReview pending={pending} />}
+
+                {!pending && status.plans.length === 0 && <NoPlansOpen />}
+
+                {!pending && step !== "choose" && (
                     <button
                         type="button"
                         onClick={goBack}
@@ -67,105 +115,37 @@ export default function MembershipPanel() {
                     </button>
                 )}
 
-                {pending && (
-                    <div className="flex flex-col items-center gap-3 py-6 text-center">
-                        <ClockIcon className="size-12 text-brand-500" />
-                        <h3 className="text-lg font-semibold text-slate-800">Payment under review</h3>
-                        <p className="max-w-sm text-sm text-slate-500">
-                            We&apos;ve received your payment for {pending.months} month{pending.months === 1 ? "" : "s"}, submitted on {formatUntilDate(pending.created_at)}. You&apos;ll get a confirmation SMS once it&apos;s activated.
-                        </p>
-                    </div>
-                )}
-
-                {!pending && !SELF_SERVICE_SUBSCRIPTIONS_ENABLED && (
-                    <div className="flex flex-col items-center gap-4 py-6 text-center">
-                        <div>
-                            <h3 className="text-lg font-semibold text-slate-800">Start or renew your membership</h3>
-                            <p className="mt-2 max-w-sm text-sm leading-6 text-slate-500">
-                                Contact us on WhatsApp at{" "}
-                                <span className="font-medium text-slate-700">{CONTACT_WHATSAPP_DISPLAY}</span>{" "}
-                                and we&apos;ll set it up for you.
-                            </p>
-                        </div>
-                        <Button asChild className="min-h-11 w-full" size="lg">
-                            <a href={whatsappContactUrl("Hello, I'd like to start or renew my Olive membership.")} target="_blank" rel="noreferrer">
-                                <MessageCircleIcon /> Contact us on WhatsApp
-                            </a>
-                        </Button>
-                        <a
-                            href={`mailto:${CONTACT_EMAIL}?subject=Olive%20membership`}
-                            className="inline-flex min-h-11 items-center gap-1.5 text-sm text-slate-500 underline-offset-4 hover:text-slate-700 hover:underline"
-                        >
-                            <MailIcon className="size-4" /> Prefer email? {CONTACT_EMAIL}
-                        </a>
-                    </div>
-                )}
-
-                {SELF_SERVICE_SUBSCRIPTIONS_ENABLED && !pending && step === "overview" && (
-                    <div className="space-y-5">
-                        <div>
-                            <p className="text-3xl font-bold text-slate-900">
-                                {formatTaka(price)}
-                                <span className="text-base font-medium text-slate-500"> / month</span>
-                            </p>
-                            <p className="mt-1 text-sm text-slate-500">Pay ahead and stay covered. Your discount rate is locked.</p>
-                        </div>
-
-                        <div>
-                            <p className="mb-2 text-sm font-medium text-slate-600">Choose duration</p>
-                            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                                {status.prepay_months.map((option) => (
-                                    <button
-                                        key={option}
-                                        type="button"
-                                        onClick={() => setMonths(option)}
-                                        aria-pressed={months === option}
-                                        className={`cursor-pointer rounded-xl border-2 py-3 text-center transition ${
-                                            months === option
-                                                ? "border-brand-500 bg-brand-50 text-brand-700"
-                                                : "border-slate-200 text-slate-600 hover:border-slate-300"
-                                        }`}
-                                    >
-                                        <span className="block text-lg font-semibold">{option}</span>
-                                        <span className="text-xs">{option === 1 ? "month" : "months"}</span>
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-
-                        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
-                            <span className="text-sm text-slate-500">Total</span>
-                            <span className="text-xl font-bold text-slate-900">{formatTaka(amount)}</span>
-                        </div>
-
-                        <Button className="min-h-11 w-full" size="lg" onClick={() => setStep("instructions")}>
-                            Continue to payment
-                        </Button>
-                    </div>
-                )}
-
-                {SELF_SERVICE_SUBSCRIPTIONS_ENABLED && !pending && step === "instructions" && (
-                    <PaymentInstructions
-                        bkashNumber={status.bkash_number}
-                        amount={amount}
-                        onPaid={() => setStep("claim")}
+                {!pending && status.plans.length > 0 && step === "choose" && (
+                    <PlanPicker
+                        status={status}
+                        planCode={planCode}
+                        months={months}
+                        onPlanChange={setPlanCode}
+                        onMonthsChange={setMonths}
+                        onContinue={() => setStep("instructions")}
                     />
                 )}
 
-                {SELF_SERVICE_SUBSCRIPTIONS_ENABLED && !pending && step === "claim" && (
-                    <PaidClaimForm amount={amount} months={months} onSubmitted={() => setStep("done")} />
-                )}
-
-                {SELF_SERVICE_SUBSCRIPTIONS_ENABLED && !pending && step === "done" && (
-                    <div className="flex flex-col items-center gap-3 py-6 text-center">
-                        <CheckCircle2Icon className="size-12 text-brand-500" />
-                        <h3 className="text-lg font-semibold text-slate-800">We&apos;re reviewing your payment</h3>
-                        <p className="max-w-sm text-sm text-slate-500">
-                            You&apos;ll get a confirmation SMS as soon as your membership is activated. This usually takes a short while.
-                        </p>
+                {!pending && plan && totals && step === "instructions" && (
+                    <div className="space-y-4">
+                        <PaymentInstructions
+                            bkashNumber={status.bkash_number}
+                            amount={totals.amount}
+                            purchaseLabel={`${plan.name}, ${months} month${months === 1 ? "" : "s"}: ${pluralizeConsultations(totals.consultations)} for ${totals.validityDays} days.`}
+                            onPaid={() => setStep("claim")}
+                        />
+                        <EarlyRenewalNotice status={status} />
                     </div>
                 )}
+
+                {!pending && plan && step === "claim" && (
+                    <PaidClaimForm planCode={plan.code} months={months} onSubmitted={finishClaim} />
+                )}
             </div>
+
+            <PaymentHistory />
+
+            <ContactHelp />
         </div>
     );
 }

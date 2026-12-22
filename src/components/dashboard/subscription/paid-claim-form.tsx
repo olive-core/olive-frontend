@@ -1,38 +1,36 @@
-import { useState } from "react";
-import toast from "react-hot-toast";
+import { useId, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useSubmitPaymentClaim } from "@/hooks/use-subscription";
-import type { PaymentClaim } from "@/types/subscription";
+import { handleError } from "@/lib/utils";
 
 interface PaidClaimFormProps {
-    amount: number;
+    planCode: string;
     months: number;
     onSubmitted: () => void;
 }
 
-export default function PaidClaimForm({ amount, months, onSubmitted }: PaidClaimFormProps) {
+export default function PaidClaimForm({ planCode, months, onSubmitted }: PaidClaimFormProps) {
     const [txnRef, setTxnRef] = useState("");
     const [senderMsisdn, setSenderMsisdn] = useState("");
     const { mutateAsync, isPending } = useSubmitPaymentClaim();
+    const txnRefId = useId();
+    const senderId = useId();
 
     const submit = async (event: React.FormEvent) => {
         event.preventDefault();
-
-        const claim: PaymentClaim = {
-            amount,
-            months,
-            method: "bkash",
-            txn_ref: txnRef.trim(),
-            sender_msisdn: senderMsisdn.trim(),
-        };
-
         try {
-            await mutateAsync(claim);
+            await mutateAsync({
+                plan_code: planCode,
+                months,
+                method: "bkash",
+                txn_ref: txnRef.trim(),
+                sender_msisdn: senderMsisdn.trim(),
+            });
             onSubmitted();
-        } catch {
-            toast.error("Could not submit your payment. Please try again.");
+        } catch (error) {
+            handleError(error, "Could not submit your payment. Please try again.");
         }
     };
 
@@ -45,16 +43,36 @@ export default function PaidClaimForm({ amount, months, onSubmitted }: PaidClaim
 
             <div className="space-y-3">
                 <div className="space-y-1.5">
-                    <label className="text-sm font-medium text-slate-600">Transaction ID</label>
-                    <Input value={txnRef} onChange={(e) => setTxnRef(e.target.value)} placeholder="e.g. 8N7A6B5C4D" required />
+                    <label htmlFor={txnRefId} className="text-sm font-medium text-slate-600">Transaction ID</label>
+                    <Input
+                        id={txnRefId}
+                        value={txnRef}
+                        onChange={(e) => setTxnRef(e.target.value)}
+                        placeholder="e.g. 8N7A6B5C4D"
+                        autoCapitalize="characters"
+                        autoComplete="off"
+                        minLength={4}
+                        maxLength={40}
+                        required
+                    />
                 </div>
                 <div className="space-y-1.5">
-                    <label className="text-sm font-medium text-slate-600">Sender number</label>
-                    <Input value={senderMsisdn} onChange={(e) => setSenderMsisdn(e.target.value)} placeholder="01XXXXXXXXX" required />
+                    <label htmlFor={senderId} className="text-sm font-medium text-slate-600">Sender number</label>
+                    <Input
+                        id={senderId}
+                        value={senderMsisdn}
+                        onChange={(e) => setSenderMsisdn(e.target.value)}
+                        placeholder="01XXXXXXXXX"
+                        inputMode="tel"
+                        autoComplete="tel"
+                        minLength={6}
+                        maxLength={20}
+                        required
+                    />
                 </div>
             </div>
 
-            <Button type="submit" className="w-full" size="lg" disabled={isPending}>
+            <Button type="submit" className="min-h-11 w-full" size="lg" disabled={isPending}>
                 {isPending ? "Submitting…" : "Submit for review"}
             </Button>
         </form>

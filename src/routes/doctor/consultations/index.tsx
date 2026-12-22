@@ -30,7 +30,7 @@ export const Route = createFileRoute('/doctor/consultations/')({
 
 function ConsultationsPage() {
   const clinicianId = useAuthStore((state) => state.userId)
-  const { start, startingSourceSessionId, graceDialog } = useStartConsultation()
+  const { start, startingSourceSessionId } = useStartConsultation()
 
   const [openCase, setOpenCase] = useState(false)
   const [dateRange, setDateRange] = useState<DateRange>(EMPTY_DATE_RANGE)
@@ -146,7 +146,6 @@ function ConsultationsPage() {
           ))}
         </div>
       )}
-      {graceDialog}
     </div>
   )
 }

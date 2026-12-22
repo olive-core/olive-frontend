@@ -306,7 +306,7 @@ export default function ConsultationDetailContent({ prescriptionId, initialDocum
   const { data: clinician } = useClinicianProfile(consultation?.clinician_id)
   const { data: patient }   = usePatient(consultation?.patient_id)
 
-  const { start, startingSourceSessionId, graceDialog } = useStartConsultation()
+  const { start, startingSourceSessionId } = useStartConsultation()
   const [activeDocument, setActiveDocument] = useState<PrescriptionDocument>(
     initialDocument === 'notes' ? 'notes' : 'prescription'
   )
@@ -466,7 +466,6 @@ export default function ConsultationDetailContent({ prescriptionId, initialDocum
           onOpenChange={setShareDialogOpen}
         />
       )}
-      {graceDialog}
     </>
   )
 }
