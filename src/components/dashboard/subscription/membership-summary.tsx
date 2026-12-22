@@ -38,29 +38,29 @@ export default function MembershipSummary({ status }: { status: SubscriptionStat
     const renewal = renewalStatusOf(status);
 
     return (
-        <section aria-label="Your membership" className="rounded-2xl border border-brand-100 bg-brand-50/60 px-5 py-4">
+        <section aria-label="Your membership" className="rounded-2xl border border-brand-100 bg-brand-50/60 px-4 py-3.5 sm:px-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-xs font-medium uppercase tracking-wide text-brand-700/70">Your membership</p>
+                <p className="text-lg font-semibold text-brand-800">{summary.label}</p>
                 <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${STATUS_TONE_CLASSES[renewal.tone]}`}>
                     {renewal.label}
                 </span>
             </div>
 
-            <p className="mt-1 text-lg font-semibold text-brand-800">{summary.label}</p>
-
             {showsUsage ? (
-                <div className="mt-3 space-y-2">
-                    <p className="text-sm text-slate-600">
-                        <span className="text-2xl font-bold text-slate-900">{status.consultations_remaining.toLocaleString("en-BD")}</span>{" "}
-                        of {pluralizeConsultations(total)} left
-                    </p>
+                <div className="mt-2 space-y-2">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                        <p className="text-sm text-slate-600">
+                            <span className="text-2xl font-bold text-slate-900">{status.consultations_remaining.toLocaleString("en-BD")}</span>{" "}
+                            of {pluralizeConsultations(total)} left
+                        </p>
+                        {status.membership && (
+                            <p className="text-sm text-slate-500">Valid until {formatUntilDate(status.membership.ends_at)}</p>
+                        )}
+                    </div>
                     <RemainingBar remaining={status.consultations_remaining} total={total} />
-                    {status.membership && (
-                        <p className="text-sm text-slate-500">Valid until {formatUntilDate(status.membership.ends_at)}</p>
-                    )}
                 </div>
             ) : (
-                <p className="mt-1 text-sm text-slate-600">{summary.detail}</p>
+                <p className="text-sm text-slate-600">{summary.detail}</p>
             )}
         </section>
     );
