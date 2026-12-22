@@ -24,7 +24,7 @@ export default function FilmPlayer({ open, onClose }: Props) {
                     onOpenAutoFocus={(event) => event.preventDefault()}
                 >
                     <DialogPrimitive.Title className="sr-only">Olive film</DialogPrimitive.Title>
-                    <PlayerBody />
+                    <PlayerBody onClose={onClose} />
                 </DialogPrimitive.Content>
             </DialogPrimitive.Portal>
         </DialogPrimitive.Root>
@@ -32,7 +32,7 @@ export default function FilmPlayer({ open, onClose }: Props) {
 }
 
 // Mounted per opening, so every viewing starts fresh and picks the cut for the screen as it is now.
-function PlayerBody() {
+function PlayerBody({ onClose }: { onClose: () => void }) {
     const videoRef = useRef<HTMLVideoElement>(null);
     const [cut] = useState<FilmCut>(() => (matchesMediaQuery(PORTRAIT_QUERY) ? "portrait" : "landscape"));
     const [needsSound, setNeedsSound] = useState(false);
@@ -106,7 +106,13 @@ function PlayerBody() {
             )}
 
             {ended && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/85 px-6 text-center">
+                // A tap anywhere but the buttons closes the film, as the close button does.
+                <div
+                    className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/85 px-6 text-center"
+                    onClick={(event) => {
+                        if (!(event.target as Element).closest("a, button")) onClose();
+                    }}
+                >
                     <p className="mb-3 font-display text-2xl text-white sm:text-3xl">Try it with your own voice.</p>
                     <Link
                         to="/try"

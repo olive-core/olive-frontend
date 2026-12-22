@@ -23,7 +23,9 @@ export default function FilmShareButton({ className }: { className?: string }) {
 
     const shareNatively = async () => {
         try {
-            await navigator.share({ title: "Olive", text: FILM_SHARE_TEXT, url: filmShareUrl() });
+            // Link only: Messenger and others send any text as a second message, repeating the
+            // headline the link preview already shows.
+            await navigator.share({ title: "Olive", url: filmShareUrl() });
         } catch {
             // Closing the share sheet rejects too. Nothing to tell the person.
         }
