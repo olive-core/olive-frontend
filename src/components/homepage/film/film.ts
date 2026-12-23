@@ -5,17 +5,19 @@ export type FilmCut = "landscape" | "portrait";
 export const FILM_DURATION_LABEL = "1:26";
 export const FILM_PATH = "/film" as const;
 
+// Files carry a version in the name: Cloudflare and browsers cache /video for hours, so a new
+// cut under an old name would keep showing the old film.
 export const FILM_SOURCES: Record<FilmCut, { film: string; preview: string; poster: string }> = {
     landscape: {
-        film: "/video/olive-film-16x9-1080.mp4",
-        preview: "/video/preview-16x9.mp4",
-        poster: "/video/poster-16x9.webp",
+        film: "/video/olive-film-16x9-1080-v2.mp4",
+        preview: "/video/preview-16x9-v2.mp4",
+        poster: "/video/poster-16x9-v2.webp",
     },
     portrait: {
         // 720p is sharp on a phone screen and half the data of the 1080p master.
-        film: "/video/olive-film-9x16-720.mp4",
-        preview: "/video/preview-9x16.mp4",
-        poster: "/video/poster-9x16.webp",
+        film: "/video/olive-film-9x16-720-v2.mp4",
+        preview: "/video/preview-9x16-v2.mp4",
+        poster: "/video/poster-9x16-v2.webp",
     },
 };
 
