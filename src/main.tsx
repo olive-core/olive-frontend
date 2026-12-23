@@ -8,6 +8,8 @@ import { Toaster } from "react-hot-toast";
 
 import { routeTree } from './routeTree.gen'
 import { queryClient } from './lib/query-client'
+import { startAnalytics } from './lib/analytics'
+import { useAuthStore } from './stores/auth-store'
 
 // Create a new router instance
 
@@ -25,6 +27,8 @@ declare module '@tanstack/react-router' {
     router: typeof router
   }
 }
+
+startAnalytics(router, () => useAuthStore.getState().isLoggedIn)
 
 createRoot(document.getElementById('root')!).render(
   <QueryClientProvider client={queryClient}>

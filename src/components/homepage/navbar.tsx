@@ -32,7 +32,7 @@ export default function HomeNavbar() {
                     {/* Answers "what does registering cost me?" before the click; too long for phones. */}
                     <span className="hidden text-sm text-slate-500 lg:inline">First {FREE_TRIAL_CONSULTATIONS} consultations free</span>
                     <Button asChild className="h-11 bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-700">
-                        <Link to="/sign-in">
+                        <Link to="/sign-in" data-analytics="register_top">
                             <span className="min-[380px]:hidden">Sign in</span>
                             <span className="hidden min-[380px]:inline">Register or sign in</span>
                         </Link>

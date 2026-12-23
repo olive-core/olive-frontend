@@ -8,6 +8,7 @@ import { useNavigate, useSearch } from "@tanstack/react-router";
 import NumberGroupInputMemo from "../dashboard/number-group-input";
 import { useCountdown } from "@/hooks/use-countdown";
 import { OTP_LENGTH, OTP_VALIDITY_SECONDS, formatCountdown } from "@/constants/otp";
+import { track } from "@/lib/analytics";
 
 export default function EnterOtpForm() {
 
@@ -59,6 +60,7 @@ export default function EnterOtpForm() {
         } catch (error) {
             // The backend's own message (invalid OTP, role conflict, etc.) is surfaced by
             // handleError; this fallback only covers truly unknown failures.
+            track("otp_failed");
             handleError(error, "Something went wrong. Please try again.");
         } finally {
             setIsLoading(false);

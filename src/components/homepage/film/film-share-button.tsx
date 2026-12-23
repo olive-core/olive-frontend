@@ -2,6 +2,7 @@ import { useState } from "react";
 import { CheckIcon, LinkIcon, Share2Icon } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+import { track } from "@/lib/analytics";
 import { FILM_SHARE_TEXT, filmShareUrl } from "./film";
 
 // WhatsApp gets the link alone: its preview already shows the headline, so added text repeats it.
@@ -27,6 +28,7 @@ export default function FilmShareButton({ className }: { className?: string }) {
             // Link only: Messenger and others send any text as a second message, repeating the
             // headline the link preview already shows.
             await navigator.share({ title: "Olive", url: filmShareUrl() });
+            track("share", { method: "share_sheet" });
         } catch {
             // Closing the share sheet rejects too. Nothing to tell the person.
         }
@@ -35,6 +37,7 @@ export default function FilmShareButton({ className }: { className?: string }) {
     const copyLink = async () => {
         try {
             await navigator.clipboard.writeText(filmShareUrl());
+            track("share", { method: "copy_link" });
             setCopied(true);
             window.setTimeout(() => setCopied(false), 2000);
         } catch {
@@ -73,7 +76,7 @@ export default function FilmShareButton({ className }: { className?: string }) {
                         href={target.href(filmShareUrl())}
                         target="_blank"
                         rel="noopener noreferrer"
-                        onClick={() => setOpen(false)}
+                        onClick={() => { setOpen(false); track("share", { method: target.label.toLowerCase() }); }}
                         className="block rounded-md py-2.5 pl-[2.375rem] pr-3 text-sm font-medium text-brand-ink hover:bg-brand-mist"
                     >
                         {target.label}

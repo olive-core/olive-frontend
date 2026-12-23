@@ -15,7 +15,7 @@ export default function GetStartedSection() {
                     After {FREE_TRIAL_CONSULTATIONS} consultations, decide whether you want to continue.
                 </p>
                 <Button asChild size="lg" data-landing-cta className="mt-7 h-14 w-full bg-white px-8 text-base font-semibold text-brand-700 hover:bg-brand-mist md:mt-8 md:w-auto">
-                    <Link to="/sign-in">Register or sign in</Link>
+                    <Link to="/sign-in" data-analytics="register_bottom">Register or sign in</Link>
                 </Button>
                 <p className="mt-4 text-sm text-white/75">Already registered? Sign in the same way.</p>
             </div>

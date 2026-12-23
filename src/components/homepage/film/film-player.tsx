@@ -3,8 +3,11 @@ import { Link } from "@tanstack/react-router";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { ArrowRightIcon, RotateCcwIcon, Volume2Icon, XIcon } from "lucide-react";
 import { matchesMediaQuery } from "@/hooks/use-media-query";
+import { track } from "@/lib/analytics";
 import FilmShareButton from "./film-share-button";
 import { FILM_SOURCES, PORTRAIT_QUERY, type FilmCut } from "./film";
+
+const PROGRESS_MARKS = [25, 50, 75];
 
 type Props = {
     open: boolean;
@@ -38,6 +41,7 @@ function PlayerBody({ onClose }: { onClose: () => void }) {
     const [needsSound, setNeedsSound] = useState(false);
     const [ended, setEnded] = useState(false);
     const source = FILM_SOURCES[cut];
+    const report = useFilmReport(cut);
 
     useEffect(() => {
         const video = videoRef.current;
@@ -57,6 +61,7 @@ function PlayerBody({ onClose }: { onClose: () => void }) {
         if (!video) return;
         video.muted = false;
         setNeedsSound(false);
+        report.soundOn();
         void video.play();
     };
 
@@ -65,6 +70,7 @@ function PlayerBody({ onClose }: { onClose: () => void }) {
         if (!video) return;
         setEnded(false);
         video.currentTime = 0;
+        track("film_replay");
         void video.play();
     };
 
@@ -79,9 +85,14 @@ function PlayerBody({ onClose }: { onClose: () => void }) {
                 preload="auto"
                 tabIndex={-1}
                 className="h-full w-full object-contain outline-none"
-                onEnded={() => setEnded(true)}
-                onPlay={() => setEnded(false)}
-                onVolumeChange={(event) => !event.currentTarget.muted && setNeedsSound(false)}
+                onEnded={() => { setEnded(true); report.complete(); }}
+                onPlay={() => { setEnded(false); report.start(); }}
+                onTimeUpdate={(event) => report.progress(event.currentTarget)}
+                onVolumeChange={(event) => {
+                    if (event.currentTarget.muted) return;
+                    setNeedsSound(false);
+                    if (needsSound) report.soundOn();
+                }}
             />
 
             <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-end gap-2 bg-gradient-to-b from-black/40 to-transparent px-3 pb-6 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-5">
@@ -116,6 +127,7 @@ function PlayerBody({ onClose }: { onClose: () => void }) {
                     <p className="mb-3 font-display text-2xl text-white sm:text-3xl">Try it with your own voice.</p>
                     <Link
                         to="/try"
+                        data-analytics="try_film_end"
                         className="inline-flex h-12 w-full max-w-xs items-center justify-center gap-2 rounded-full bg-brand px-6 text-base font-semibold text-white hover:bg-brand-700"
                     >
                         Try Olive, no account needed
@@ -136,4 +148,26 @@ function PlayerBody({ onClose }: { onClose: () => void }) {
             )}
         </>
     );
+}
+
+// Each milestone of one viewing is reported once: started, sound on, 25/50/75%, finished.
+function useFilmReport(cut: FilmCut) {
+    const reported = useRef(new Set<string>());
+    const once = (key: string, send: () => void) => {
+        if (reported.current.has(key)) return;
+        reported.current.add(key);
+        send();
+    };
+    return {
+        start: () => once("start", () => track("film_start", { cut })),
+        soundOn: () => once("sound", () => track("film_sound_on")),
+        complete: () => once("complete", () => track("film_complete")),
+        progress: (video: HTMLVideoElement) => {
+            if (!video.duration) return;
+            const percent = (video.currentTime / video.duration) * 100;
+            for (const mark of PROGRESS_MARKS) {
+                if (percent >= mark) once(`progress-${mark}`, () => track("film_progress", { percent: mark }));
+            }
+        },
+    };
 }

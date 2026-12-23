@@ -10,12 +10,15 @@ export default function LandingFooter() {
                 <OliveLogo />
                 <nav aria-label="Footer" className="flex flex-wrap justify-center gap-x-6 [&>*]:py-2">
                     <a href="/#how-it-works" className="hover:text-brand">How it works</a>
-                    <Link to="/try" className="hover:text-brand">Try Olive</Link>
+                    <Link to="/try" data-analytics="footer_try" className="hover:text-brand">Try Olive</Link>
                     <Link to="/about" className="hover:text-brand">About</Link>
-                    <a href={whatsappContactUrl("Hello, I have a question about Olive.")} target="_blank" rel="noreferrer" className="hover:text-brand">WhatsApp</a>
-                    <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-brand">Email</a>
+                    <a href={whatsappContactUrl("Hello, I have a question about Olive.")} target="_blank" rel="noreferrer" data-analytics="footer_whatsapp" className="hover:text-brand">WhatsApp</a>
+                    <a href={`mailto:${CONTACT_EMAIL}`} data-analytics="footer_email" className="hover:text-brand">Email</a>
                 </nav>
-                <p>&copy; {new Date().getFullYear()} Olive</p>
+                <div className="flex flex-col items-center gap-1 md:items-end">
+                    <p>&copy; {new Date().getFullYear()} Olive</p>
+                    <p className="text-xs text-slate-400">This site uses analytics. Consultation data is never included.</p>
+                </div>
             </div>
         </footer>
     );

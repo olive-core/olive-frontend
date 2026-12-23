@@ -24,6 +24,7 @@ export function FilmCard({ onPlay, className }: { onPlay: () => void; className?
         <button
             type="button"
             onClick={onPlay}
+            data-analytics="watch_film"
             aria-label={LABEL}
             className={cn(
                 "group relative block aspect-video w-[46%] shrink-0 overflow-hidden rounded-3xl bg-brand-ink shadow-2xl shadow-brand/30 ring-1 ring-black/5 transition-transform duration-300 hover:scale-[1.015] focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-brand motion-reduce:transition-none",
@@ -57,6 +58,7 @@ export function FilmButton({ onPlay, className }: { onPlay: () => void; classNam
         <button
             type="button"
             onClick={onPlay}
+            data-analytics="watch_film"
             aria-label={LABEL}
             className={cn(
                 "inline-flex h-12 items-center gap-3 rounded-full border border-brand-200 bg-white py-1.5 pl-1.5 pr-5 text-[0.95rem] font-semibold text-brand-ink shadow-lg shadow-brand/15 transition-colors hover:border-brand-300 hover:bg-brand-50 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand",

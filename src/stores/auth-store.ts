@@ -2,6 +2,7 @@ import axios from "axios";
 
 import api from "@/lib/axios";
 import { queryClient } from "@/lib/query-client";
+import { track, trackAccount } from "@/lib/analytics";
 
 import { TERMS_VERSION } from "@/lib/terms";
 import type { ClinicianType } from "@/types/shared";
@@ -114,6 +115,7 @@ export const useAuthStore = create<AuthStoreType>()(
             sendOtp: async (phone: string) => {
                 await api.post<SendOtpResponse>(`/auth/send-otp`, { phone });
                 set({ phoneNumber: phone });
+                track("otp_sent");
             },
 
             verifyOtp: async (phone: string, otp: string, view?: ActiveView, patientId?: string) => {
@@ -128,6 +130,7 @@ export const useAuthStore = create<AuthStoreType>()(
                     activeView,
                     activePatientId: activeView === "patient" ? (patientId ?? firstPatientId(accounts)) : undefined,
                 });
+                trackAccount(response.data.user.id, "login", { account_type: activeView });
             },
 
             setActiveView: (view: ActiveView) =>
@@ -147,14 +150,14 @@ export const useAuthStore = create<AuthStoreType>()(
             setAccessCode: (code?: string) => set({ accessCode: code }),
 
             createClinicianProfile: async (phone: string, otp: string) => {
-                const clinician = get().clinician;
+                const { clinician, accessCode } = get();
                 const response = await api.post(`/clinician`, {
                     bmdc_no: clinician?.bmdcNo,
                     name: clinician?.name || "",
                     phone: phone,
                     otp: otp,
                     terms_version: TERMS_VERSION,
-                    access_code: get().accessCode,
+                    access_code: accessCode,
                 });
                 set((state) => ({
                     accessCode: undefined,
@@ -165,6 +168,7 @@ export const useAuthStore = create<AuthStoreType>()(
                     accounts: { ...state.accounts, isClinician: true },
                     activeView: "doctor",
                 }));
+                trackAccount(response.data.user_id, "sign_up", { account_type: "doctor", invite_code: accessCode?.toUpperCase() });
             },
 
             storePendingPatient: (data: PendingPatient) => set({ pendingPatient: data }),
@@ -195,6 +199,7 @@ export const useAuthStore = create<AuthStoreType>()(
                     activePatientId: patientId,
                     pendingPatient: undefined,
                 }));
+                trackAccount(response.data.user_id, "sign_up", { account_type: "patient" });
             },
 
             storePendingAttendant: (data: PendingAttendant) => set({ pendingAttendant: data }),
@@ -215,6 +220,7 @@ export const useAuthStore = create<AuthStoreType>()(
                     activeView: "attendant",
                     pendingAttendant: undefined,
                 }));
+                trackAccount(response.data.user_id, "sign_up", { account_type: "attendant" });
             },
 
             logout: () => {

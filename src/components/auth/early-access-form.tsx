@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import api from "@/lib/axios";
 import { handleError } from "@/lib/utils";
+import { track } from "@/lib/analytics";
 import { useAuthStore } from "@/stores/auth-store";
 
 interface EarlyAccessFormProps {
@@ -34,6 +35,7 @@ export default function EarlyAccessForm({ onAccepted }: EarlyAccessFormProps) {
         } catch (error) {
             if (error instanceof AxiosError && error.response?.status === 403) {
                 setInvalid(true);
+                track("invite_code_rejected");
             } else {
                 handleError(error, "Couldn't check the code. Please try again.");
             }

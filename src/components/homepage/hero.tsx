@@ -49,7 +49,7 @@ export default function HeroSection({ onPlayFilm }: { onPlayFilm: () => void }) 
                         </div>
 
                         <Button asChild size="lg" data-landing-cta className="mt-10 h-14 w-full max-w-sm bg-brand px-8 text-base font-semibold text-white shadow-lg shadow-brand/20 hover:bg-brand-700 md:w-auto">
-                            <Link to="/try">
+                            <Link to="/try" data-analytics="try_hero">
                                 Try Olive, no account needed
                                 <ArrowRightIcon className="size-5" />
                             </Link>

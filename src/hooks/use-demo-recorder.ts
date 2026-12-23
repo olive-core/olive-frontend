@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DEMO_MAX_SECONDS, recordingToWav, startDemo } from "@/lib/try-olive";
+import { track as trackEvent } from "@/lib/analytics";
 
 export function useDemoRecorder() {
     const [status, setStatus] = useState<"idle" | "starting" | "recording" | "paused" | "preparing" | "ready">("idle");
@@ -86,6 +87,7 @@ export function useDemoRecorder() {
             };
             elapsed.current = 0; startedAt.current = performance.now();
             capture.start(1000); setStatus("recording");
+            trackEvent("try_recording_started");
             timer.current = setInterval(() => {
                 const duration = elapsed.current + (capture.state === "recording" ? performance.now() - startedAt.current : 0);
                 setSeconds(Math.min(DEMO_MAX_SECONDS, Math.floor(duration / 1000)));
@@ -94,7 +96,9 @@ export function useDemoRecorder() {
         } catch (cause) {
             if (current !== version.current) return;
             release(); busy.current = false; setStatus("idle");
-            setError(cause instanceof DOMException && cause.name === "NotAllowedError"
+            const microphoneBlocked = cause instanceof DOMException && cause.name === "NotAllowedError";
+            trackEvent(microphoneBlocked ? "try_microphone_blocked" : "try_recording_failed");
+            setError(microphoneBlocked
                 ? "Microphone access was blocked. Allow it in your browser settings, then try again."
                 : cause instanceof Error ? cause.message : "Couldn't start recording. Please try again.");
         }

@@ -12,7 +12,7 @@ export default function TryOliveSection() {
                     No account needed, and nothing is saved.
                 </p>
                 <Button asChild size="lg" data-landing-cta className="mt-7 h-14 w-full bg-brand px-8 text-base font-semibold text-white hover:bg-brand-700 md:mt-8 md:w-auto">
-                    <Link to="/try">
+                    <Link to="/try" data-analytics="try_section">
                         Try Olive
                         <ArrowRightIcon className="size-5" />
                     </Link>

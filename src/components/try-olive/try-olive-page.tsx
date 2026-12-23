@@ -14,6 +14,7 @@ import { FullPrescriptionSkeleton } from "@/components/prescription/prescription
 import DeveloperPass from "./developer-pass";
 import SampleConversation from "./sample-conversation";
 import OliveLogo from "@/components/shared/olive-logo";
+import { track } from "@/lib/analytics";
 
 export default function TryOlivePage() {
     const [store] = useState(createPrescriptionStore);
@@ -49,6 +50,7 @@ export default function TryOlivePage() {
             if (controller.signal.aborted) return;
             await store.getState().getInitialPrescription(result);
             store.getState().setGenerating(false); setStage("review");
+            track("try_prescription_generated");
             window.scrollTo({ top: 0, behavior: "smooth" });
         } catch (cause) {
             if (controller.signal.aborted) return;

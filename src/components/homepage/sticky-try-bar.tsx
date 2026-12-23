@@ -37,7 +37,7 @@ export default function StickyTryBar() {
             )}
         >
             <Button asChild className="h-12 w-full bg-brand text-base font-semibold text-white hover:bg-brand-700">
-                <Link to="/try">
+                <Link to="/try" data-analytics="try_sticky_bar">
                     Try Olive, no account needed
                     <ArrowRightIcon className="size-5" />
                 </Link>
