@@ -65,19 +65,13 @@ export async function run() {
         await click("Cancel");
         assert.equal(store.getState().isGenerating, false);
         await act(async () => root.render(wrap(<DemoEditor patient={INITIAL_DEMO_PATIENT} onGenerate={() => {}} onCancel={() => {}} />)));
-        assert.ok(document.querySelector('[role="dialog"]')?.textContent?.includes("Edit your draft"));
-        await click("Next");
-        assert.ok(document.querySelector('[role="dialog"]')?.textContent?.includes("Dengue Fever"));
-        assert.ok(document.querySelector('[role="dialog"]')?.textContent?.includes("your common cases"));
-        await click("Back");
-        assert.ok(document.querySelector('[role="dialog"]')?.textContent?.includes("Edit your draft"));
-        await click("Next");
-        await click("Next");
-        assert.ok(document.querySelector('[role="dialog"]')?.textContent?.includes("Review clinical notes"));
-        assert.ok(!document.querySelector('[role="dialog"]')?.textContent?.includes("Everything here stays"));
-        await click("Back");
-        await click("Skip guide");
+        // The guided tour replaced the old guide dialog. It points at real controls, so each
+        // control its draft chapter names must be on the page. (It never opens here: the test
+        // DOM has no layout, and the tour only points at controls that are on screen.)
         assert.equal(document.querySelector('[role="dialog"]'), null);
+        for (const target of ["rx-section", "rx-medicines", "apply-memory", "notes-tab", "save-print"]) {
+            assert.ok(document.querySelector(`[data-tour="${target}"]`), `Tour target exists: ${target}`);
+        }
         const reference = document.querySelector("details")!;
         assert.equal(reference.open, false);
         await act(async () => { reference.querySelector("summary")!.click(); });
@@ -85,7 +79,7 @@ export async function run() {
         assert.ok(reference.querySelector('[data-highlight="medicine"]'));
         await act(async () => { reference.querySelector("summary")!.click(); });
         assert.equal(reference.open, false);
-        console.log("PASS: guide supports Back/Next and highlighted sample can be reopened from results");
+        console.log("PASS: tour targets are on the draft and highlighted sample can be reopened from results");
         await click("Apply memory");
         await act(async () => { await new Promise(resolve => setTimeout(resolve, 50)); });
         const memory = [...document.querySelectorAll('[cmdk-item]')].find(el => el.textContent?.includes("Dengue Fever"));

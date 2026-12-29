@@ -1,4 +1,6 @@
 import "./try-olive-layout.css";
+import { useTourChapter } from "@/components/tour/use-tour-chapter";
+import { TourButton } from "@/components/tour/tour-offer";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeftIcon, CheckIcon, MicIcon, PauseIcon, PlayIcon, SquareIcon } from "lucide-react";
@@ -26,6 +28,7 @@ export default function TryOlivePage() {
     const recorder = useDemoRecorder();
     const active = recorder.status !== "idle";
     const valid = patient.name.trim().length > 0 && /^\d+$/.test(age) && Number(age) <= 120;
+    useTourChapter("try-record", { ready: stage === "record" && recorder.status === "idle", offerEligible: true });
 
     useEffect(() => () => request.current?.abort(), []);
     useEffect(() => {
@@ -79,7 +82,7 @@ export default function TryOlivePage() {
 
     const recordingButtons = (
                             <div className="flex flex-wrap justify-center gap-2">
-                                {recorder.status === "idle" && <Button className="h-11 w-full" disabled={!valid} onClick={() => void recorder.start()}><MicIcon /> Start consultation</Button>}
+                                {recorder.status === "idle" && <Button data-tour="try-start" className="h-11 w-full" disabled={!valid} onClick={() => void recorder.start()}><MicIcon /> Start consultation</Button>}
                                 {recorder.status === "recording" && <Button variant="outline" onClick={recorder.pause}><PauseIcon /> Pause</Button>}
                                 {recorder.status === "paused" && <Button variant="outline" onClick={recorder.resume}><PlayIcon /> Resume</Button>}
                                 {["recording", "paused"].includes(recorder.status) && <Button onClick={recorder.finish}><SquareIcon /> Finish &amp; prescribe</Button>}
@@ -98,7 +101,10 @@ export default function TryOlivePage() {
             <header className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
                 <Link to="/" aria-label="Olive home"><OliveLogo /></Link>
                 <span className="text-xs text-slate-500">Fictional practice · Not saved</span>
-                <Button variant="ghost" size="sm" onClick={restart}>Start another practice session</Button>
+                <div className="flex items-center gap-1">
+                    <TourButton />
+                    <Button variant="ghost" size="sm" onClick={restart}>Start another practice session</Button>
+                </div>
             </header>
             {stage === "processing"
                 ? <FullPrescriptionSkeleton sessionId="" header={<DemoDoctorInfo />} patientStrip={<DemoPatientInfo patient={patient} />} onCancel={cancel} />
@@ -112,7 +118,10 @@ export default function TryOlivePage() {
             <header className="border-b border-brand-100 bg-white/90">
                 <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-2">
                     <Link to="/" className="flex items-center gap-2 text-slate-600" aria-label="Back to Olive home"><ArrowLeftIcon className="size-4" /><OliveLogo /></Link>
-                    <span className="rounded-full bg-brand-100 px-3 py-1 text-xs font-semibold text-brand-800">Try Olive · No account needed</span>
+                    <div className="flex items-center gap-1.5">
+                        <TourButton />
+                        <span className="hidden rounded-full bg-brand-100 px-3 py-1 text-xs font-semibold text-brand-800 min-[420px]:inline">Try Olive · No account needed</span>
+                    </div>
                 </div>
             </header>
             <main className="try-recorder-main mx-auto w-full max-w-6xl px-3 py-3 sm:px-4">
@@ -122,7 +131,7 @@ export default function TryOlivePage() {
                     <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-950"><strong>This practice session is not saved.</strong> Refreshing or leaving this page clears it.</p>
                 </div>
                 <div className="try-recorder-grid grid min-w-0 gap-3 md:h-[calc(100dvh-10rem)] md:min-h-[30rem] md:max-h-[48rem] md:grid-cols-2 md:grid-rows-[auto_minmax(0,1fr)]">
-                    <Item variant="outline" className="try-patient-card min-w-0 bg-white p-3 sm:p-4">
+                    <Item variant="outline" data-tour="try-patient" className="try-patient-card min-w-0 bg-white p-3 sm:p-4">
                         <ItemContent className="gap-3">
                             <div><ItemTitle className="text-base">Your practice patient</ItemTitle><ItemDescription className="try-patient-description">Fictional patient · Edit before recording.</ItemDescription></div>
                             <fieldset disabled={active} className="grid grid-cols-2 gap-2">

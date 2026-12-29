@@ -55,8 +55,8 @@ export default function SampleConversation({ review = false, recorderControls }:
         <div className="h-[28rem] border-t">{content}</div>
     </details>;
     return <>
-        <section className="hidden min-h-0 min-w-0 overflow-hidden rounded-2xl border border-brand-200 bg-white md:col-start-2 md:row-span-2 md:row-start-1 md:block" aria-label="Optional sample conversation">{content}</section>
-        <Button variant="outline" className="h-auto min-h-14 w-full justify-start gap-3 whitespace-normal border-brand-200 bg-brand-50 p-3 text-left md:hidden" onClick={() => setPhoneOpen(true)}>
+        <section data-tour="try-sample" className="hidden min-h-0 min-w-0 overflow-hidden rounded-2xl border border-brand-200 bg-white md:col-start-2 md:row-span-2 md:row-start-1 md:block" aria-label="Optional sample conversation">{content}</section>
+        <Button variant="outline" data-tour="try-sample" className="h-auto min-h-14 w-full justify-start gap-3 whitespace-normal border-brand-200 bg-brand-50 p-3 text-left md:hidden" onClick={() => setPhoneOpen(true)}>
             <BookOpenIcon className="size-5 shrink-0 text-brand-700" />
             <span><span className="block font-semibold">Need a case? Open the sample</span><span className="block text-xs font-normal text-slate-600">Highlighted script · Read along & record</span></span>
         </Button>

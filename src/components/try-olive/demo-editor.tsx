@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { BookOpenIcon } from "lucide-react";
 import toast from "react-hot-toast";
 import { usePrescriptionStore } from "@/stores/prescription-store";
 import { MemoryApplyEnabledContext } from "@/components/memory/memory-apply-context";
@@ -16,6 +15,7 @@ import { resolveLetterhead } from "@/lib/header-config";
 import { MAX_NOTE_IMAGES, noteImageRejection } from "@/lib/note-images";
 import type { DemoPatient } from "@/lib/try-olive";
 import SampleConversation from "./sample-conversation";
+import { useTourChapter } from "@/components/tour/use-tour-chapter";
 import { SAMPLE_MEMORIES } from "./sample-content";
 
 const DEMO_LETTERHEAD = resolveLetterhead({
@@ -46,17 +46,11 @@ export function DemoPatientInfo({ patient }: { patient: DemoPatient }) {
     return <PatientStrip name={patient.name} dateOfBirth={birth.toISOString()} sex={patient.sex} dateTime={dateTime} />;
 }
 
-const GUIDE = [
-    { title: "Edit your draft", text: "Click any prescription entry to edit it. Use the + controls to add entries and × to remove them." },
-    { title: "Try the Dengue Fever memory", text: "In your own account, you’ll create memories for your common cases and reuse them in future consultations. For now, click Apply Memory and choose Dengue Fever. It contains medicines, investigations and follow-up. You can also use a section’s Memory control to replace only that section. Review the changes, then try Undo." },
-    { title: "Review clinical notes", text: "Switch to Clinical Notes to edit the note or attach a practice image." },
-    { title: "Save & Print", text: "When you are ready, Save & Print opens registration. This fictional consultation will not be saved to your account." },
-];
 
 export default function DemoEditor({ patient, onGenerate, onCancel }: { patient: DemoPatient; onGenerate: () => void; onCancel: () => void }) {
     const store = usePrescriptionStore();
     const [document, setDocument] = useState<PrescriptionDocument>("prescription");
-    const [guideStep, setGuideStep] = useState<number | null>(0);
+    useTourChapter("try-draft", { ready: true, offerEligible: true });
     const [registerOpen, setRegisterOpen] = useState(false);
     const imageUrls = useRef(new Set<string>());
     useEffect(() => () => { for (const url of imageUrls.current) URL.revokeObjectURL(url); }, []);
@@ -77,7 +71,6 @@ export default function DemoEditor({ patient, onGenerate, onCancel }: { patient:
         saveAndPrintButton, onPrintNotes: () => setRegisterOpen(true), onAddImages: addImages,
         onRemoveImage: image => { URL.revokeObjectURL(image.blob_name); imageUrls.current.delete(image.blob_name); store.removeNoteImage(image.blob_name); },
     });
-    const showStep = (step: number) => { setGuideStep(step); setDocument(step === 2 ? "notes" : "prescription"); };
     return <SampleMemoryContext value={SAMPLE_MEMORIES}>
         <MemoryApplyEnabledContext value={true}>
             <div className="px-4"><SampleConversation review /></div>
@@ -85,18 +78,7 @@ export default function DemoEditor({ patient, onGenerate, onCancel }: { patient:
                 notesHasContent={!!store.summary?.trim() || store.safetyNet.length > 0 || store.noteImages.length > 0}
                 actions={<PrescriptionActions onGenerate={onGenerate} onCancel={onCancel} hasBeenGenerated />}
                 prescription={prescriptionPaper} notes={clinicalNotes} />
-            <div className="flex justify-center pb-6"><Button variant="ghost" onClick={() => showStep(0)}><BookOpenIcon /> Show quick guide</Button></div>
-            <Dialog open={guideStep !== null} onOpenChange={open => { if (!open) setGuideStep(null); }}>
-                <DialogContent>
-                    <DialogHeader><p className="text-xs font-semibold text-brand-700">QUICK GUIDE · {(guideStep ?? 0) + 1} / {GUIDE.length}</p>
-                        <DialogTitle>{GUIDE[guideStep ?? 0].title}</DialogTitle><DialogDescription>{GUIDE[guideStep ?? 0].text}</DialogDescription>
-                    </DialogHeader>
-                    <DialogFooter><Button variant="ghost" onClick={() => setGuideStep(null)}>Skip guide</Button>
-                        <Button variant="outline" disabled={guideStep === 0} onClick={() => showStep(Math.max(0, (guideStep ?? 0) - 1))}>Back</Button>
-                        <Button onClick={() => guideStep === GUIDE.length - 1 ? setGuideStep(null) : showStep((guideStep ?? 0) + 1)}>{guideStep === GUIDE.length - 1 ? "Done" : "Next"}</Button>
-                    </DialogFooter>
-                </DialogContent>
-            </Dialog>
+            <div className="pb-6" />
             <Dialog open={registerOpen} onOpenChange={setRegisterOpen}>
                 <DialogContent><DialogHeader><DialogTitle>Start saving your consultations</DialogTitle><DialogDescription>Create an account as a doctor, patient, or attendant. This fictional practice session will not be saved or added to your records.</DialogDescription></DialogHeader>
                     <DialogFooter className="gap-2"><Button variant="outline" onClick={() => setRegisterOpen(false)}>Keep exploring</Button><Button asChild><Link to="/sign-in">Register or sign in</Link></Button></DialogFooter>
