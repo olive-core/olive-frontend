@@ -1,4 +1,6 @@
 import { usePrescriptionDocuments } from "./prescription-documents";
+import { useTourChapter } from "@/components/tour/use-tour-chapter";
+import { useNewDoctor } from "@/components/tour/use-new-doctor";
 import { usePrescriptionStore } from "@/stores/prescription-store";
 import DoctorInfo from "./doctor-info";
 import PrescriptionActions from "./prescription-actions";
@@ -31,6 +33,10 @@ export default function Prescription({ onGenerate, onCancel, hasBeenGenerated }:
     const { consultationId } = useParams({ from: "/doctor/prescribe/$consultationId" });
 
     const [activeDocument, setActiveDocument] = useState<PrescriptionDocument>("prescription");
+
+    const isGenerating = usePrescriptionStore((state) => state.isGenerating);
+    const newDoctor = useNewDoctor();
+    useTourChapter("draft", { ready: !isGenerating, offerEligible: newDoctor });
 
     // Doctors who prescribe on another system run Olive for the clinical note only.
     const { data: clinicianProfile } = useClinicianProfile();

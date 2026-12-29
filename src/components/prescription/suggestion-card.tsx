@@ -17,7 +17,7 @@ const ACTION_BUTTON = "size-11 sm:size-8 cursor-pointer";
 // a stray tap on the card itself does nothing.
 export default function SuggestionCard({ tag, name, detail, reasoning, onAccept, onDismiss }: SuggestionCardProps) {
     return (
-        <div className="flex items-start gap-1 rounded-lg border border-dashed border-slate-300 bg-slate-50/70 py-1.5 pl-2.5 pr-1">
+        <div data-tour="suggestion" className="flex items-start gap-1 rounded-lg border border-dashed border-slate-300 bg-slate-50/70 py-1.5 pl-2.5 pr-1">
             <div className="min-w-0 flex-1 py-1">
                 <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                     <span className="rounded bg-slate-200/70 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-600">

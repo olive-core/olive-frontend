@@ -29,7 +29,7 @@ export function ApplyMemoryButton() {
 
     return (
         <>
-            <Button variant="outline" onClick={picker.open} disabled={picker.isApplying}>
+            <Button variant="outline" data-tour="apply-memory" onClick={picker.open} disabled={picker.isApplying}>
                 {picker.isApplying ? <Loader2Icon className="size-4 animate-spin" /> : <BookMarkedIcon className="size-4" />}
                 Apply memory
             </Button>

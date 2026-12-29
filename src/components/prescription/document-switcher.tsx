@@ -56,7 +56,7 @@ export default function DocumentSwitcher({
                         subtitle="Given to patient"
                     />
                 </TabsTrigger>
-                <TabsTrigger value="notes" className="h-auto flex-1 rounded-lg py-2.5">
+                <TabsTrigger value="notes" data-tour="notes-tab" className="h-auto flex-1 rounded-lg py-2.5">
                     <SegmentLabel
                         icon={<ClipboardListIcon className="size-4" />}
                         title="Clinical Notes"

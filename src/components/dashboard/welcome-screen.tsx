@@ -1,5 +1,7 @@
 
 import { useCallback, useState } from "react";
+import { useTourChapter } from "@/components/tour/use-tour-chapter";
+import { useNewDoctor } from "@/components/tour/use-new-doctor";
 import { AnimatePresence, motion } from "motion/react";
 import PatientInfo from "./patient/patient-info";
 import { cn, handleError } from "@/lib/utils";
@@ -30,6 +32,9 @@ export default function WelcomeScreen() {
     // Wait until the queue is known before offering manual entry, then hide it
     // whenever a patient is waiting — one action on screen, no refresh flicker.
     const showManualEntry = queueState.ready && !queueState.hasWaiting;
+
+    const newDoctor = useNewDoctor();
+    useTourChapter("home", { ready: queueState.ready, offerEligible: newDoctor });
 
     const handlePhoneComplete = useCallback(async (isComplete: boolean) => {
 
@@ -79,7 +84,7 @@ export default function WelcomeScreen() {
                                 ? `${doctorName}, enter your patient's phone number`
                                 : "Enter your patient's phone number"}
                         </p>
-                        <div className="w-full max-w-md px-4 sm:px-0">
+                        <div data-tour="patient-phone" className="w-full max-w-md px-4 sm:px-0">
                             <NumberGroupInputMemo
                                 onComplete={handlePhoneComplete}
                                 numberInput={phoneNumber}

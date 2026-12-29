@@ -74,6 +74,7 @@ export function usePrescriptionDocuments({ header, patientStrip, sessionId, save
                 <>
                     <ListInfo
                         title="Chief Complaints"
+                        tour="rx-section"
                         info={chiefComplaint}
                         fieldName="chief-complaint"
                         addEmptyItem={addEmptyChiefComplaint}

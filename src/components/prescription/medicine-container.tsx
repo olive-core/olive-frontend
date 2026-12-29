@@ -142,7 +142,7 @@ export const MedicineContainer = () => {
     return (
         <div className="mb-4">
             <div className="pt-2">
-                <div className="flex items-center justify-between mb-4">
+                <div data-tour="rx-medicines" className="flex items-center justify-between mb-4">
                     <h3 className="font-semibold text-md text-brand-600">Medicine (Rx)</h3>
                     <SectionMemoryButton section="medicine" />
                 </div>

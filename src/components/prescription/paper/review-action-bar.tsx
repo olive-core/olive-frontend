@@ -21,7 +21,7 @@ export default function ReviewActionBar({ hint, children, className }: ReviewAct
             )}
         >
             <span className="hidden text-xs text-slate-500 sm:block">{hint}</span>
-            <div className="flex w-full flex-wrap items-center justify-end gap-3 sm:w-auto">{children}</div>
+            <div data-tour="save-print" className="flex w-full flex-wrap items-center justify-end gap-3 sm:w-auto">{children}</div>
         </div>
     );
 }

@@ -29,9 +29,11 @@ interface ListInfoProps {
     removeItem: (index: number) => void;
     /** Shown under the items: Olive's suggestions for this section, if any. */
     children?: ReactNode;
+    /** Marks this section for the guided tour. */
+    tour?: string;
 }
 
-export default function ListInfo({ title, info, fieldName, addEmptyItem, updateItem, removeItem, children }: ListInfoProps) {
+export default function ListInfo({ title, info, fieldName, addEmptyItem, updateItem, removeItem, children, tour }: ListInfoProps) {
     const [editingItemStatus, setEditingItemStatus] = useState<{ index: number, status: "add" | "update" } | null>(null);
 
     const editingItemIndex = editingItemStatus ? editingItemStatus.index : null;
@@ -56,6 +58,7 @@ export default function ListInfo({ title, info, fieldName, addEmptyItem, updateI
 
     return (
         <div
+            data-tour={tour}
             className={`flex flex-col gap-2 p-2 rounded-xl transition-colors duration-300 
             ${isDiagnosis ? "bg-brand-50/40 border border-brand-300 pl-3" : ""}`}
         >

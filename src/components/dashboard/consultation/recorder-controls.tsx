@@ -31,13 +31,14 @@ export default function RecorderControls({ compact = false }: { compact?: boolea
                 size={compact ? "icon" : "default"}
                 className={compact ? undefined : "flex-1"}
                 aria-label={label}
+                data-tour={compact ? undefined : "recorder-pause"}
                 disabled={status === "starting"}
                 onClick={isPaused ? resumeRecording : pauseRecording}
             >
                 {icon}
                 {!compact && (isPaused ? "Resume" : "Pause")}
             </Button>
-            <Button className="flex-1" onClick={finishAndPrescribe}>
+            <Button className="flex-1" data-tour={compact ? undefined : "recorder-finish"} onClick={finishAndPrescribe}>
                 Finish &amp; Prescribe
             </Button>
         </>

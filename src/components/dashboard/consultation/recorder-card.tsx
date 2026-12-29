@@ -23,7 +23,7 @@ export default function RecorderCard() {
     useEffect(registerInlineRecorder, [registerInlineRecorder]);
 
     return (
-        <Card ref={ref} className={cn("w-full gap-4 py-5 transition-shadow", status === "listening" && "rec-card-glow")}>
+        <Card ref={ref} data-tour="recorder" className={cn("w-full gap-4 py-5 transition-shadow", status === "listening" && "rec-card-glow")}>
             <CardContent className="flex min-h-44 flex-col items-center justify-center gap-3 pt-0">
                 <RecordingStatus status={status} />
 

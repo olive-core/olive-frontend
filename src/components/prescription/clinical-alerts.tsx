@@ -33,7 +33,7 @@ export default function ClinicalAlerts() {
     if (alerts.length === 0) return null;
 
     return (
-        <div role="region" aria-label="Clinical alerts" className="mt-3 flex flex-col gap-1.5">
+        <div role="region" aria-label="Clinical alerts" data-tour="rx-alerts" className="mt-3 flex flex-col gap-1.5">
             {alerts.map((alert, index) => (
                 <AlertRow
                     key={`alert-${index}-${alert.text}`}

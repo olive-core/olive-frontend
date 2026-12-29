@@ -9,6 +9,8 @@ import { useQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import ConsultationModeBanner from '@/components/consultation-start/consultation-mode-banner'
+import { useTourChapter } from '@/components/tour/use-tour-chapter'
+import { useNewDoctor } from '@/components/tour/use-new-doctor'
 
 type ConsultationSession = {
   session_id: string
@@ -26,6 +28,9 @@ function RouteComponent() {
   useWarmLetterheadCache(consultationId);
 
   const [activeHistoryId, setActiveHistoryId] = useState<string | undefined>(undefined);
+
+  // Opens once the live recorder is on screen (the chapter needs it; see TOUR_ANCHORS).
+  useTourChapter('recording', { ready: true, offerEligible: useNewDoctor() });
 
   const { data: sessionData } = useQuery({
     queryKey: ['session', consultationId],
@@ -139,7 +144,7 @@ function RouteComponent() {
           />
         </div>
 
-        <div className="h-[60svh] md:h-auto md:col-start-1 md:row-start-2 md:min-h-0">
+        <div data-tour="past-visits" className="h-[60svh] md:h-auto md:col-start-1 md:row-start-2 md:min-h-0">
           <HistoryContainer
             histories={historiesData}
             activeHistoryId={activeHistoryId}
