@@ -5,7 +5,7 @@ import { ArrowRightIcon, PlayIcon, RotateCcwIcon, Volume2Icon, XIcon } from "luc
 import { matchesMediaQuery } from "@/hooks/use-media-query";
 import { track } from "@/lib/analytics";
 import FilmShareButton from "./film-share-button";
-import { FILM_DURATION_LABEL, FILM_OUTRO_START_SECONDS, FILM_SOURCES, PORTRAIT_QUERY, type FilmCut } from "./film";
+import { FILM_DURATION_LABEL, FILM_LOGO_CARD_SECONDS, FILM_SOURCES, PORTRAIT_QUERY, type FilmCut } from "./film";
 
 const PROGRESS_MARKS = [25, 50, 75];
 
@@ -104,7 +104,7 @@ function PlayerBody({ onClose }: { onClose: () => void }) {
                 onPlay={() => { setPlayBlocked(false); report.start(); }}
                 onTimeUpdate={(event) => {
                     report.progress(event.currentTarget);
-                    if (event.currentTarget.currentTime >= FILM_OUTRO_START_SECONDS) setShowEndScreen(true);
+                    if (event.currentTarget.currentTime >= FILM_LOGO_CARD_SECONDS) setShowEndScreen(true);
                 }}
                 onVolumeChange={(event) => {
                     if (event.currentTarget.muted) return;
@@ -147,14 +147,15 @@ function PlayerBody({ onClose }: { onClose: () => void }) {
             )}
 
             {showEndScreen && (
+                // Light enough for the closing logo to show through; the next step sits below it.
                 // A tap anywhere but the buttons closes the film, as the close button does.
                 <div
-                    className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/85 px-6 text-center"
+                    className="absolute inset-0 flex flex-col items-center justify-end gap-3 bg-black/55 px-6 pb-[max(5.5rem,env(safe-area-inset-bottom))] text-center"
                     onClick={(event) => {
                         if (!(event.target as Element).closest("a, button")) onClose();
                     }}
                 >
-                    <p className="mb-3 font-display text-2xl text-white sm:text-3xl">Bring Olive to your chamber.</p>
+                    <p className="mb-3 font-display text-2xl text-white sm:text-3xl">Bring Olive to your practice.</p>
                     <Link
                         to="/sign-in"
                         data-analytics="register_film_end"
@@ -167,12 +168,12 @@ function PlayerBody({ onClose }: { onClose: () => void }) {
                         <button
                             type="button"
                             onClick={watchAgain}
-                            className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-white/15 text-sm font-semibold text-white backdrop-blur-md hover:bg-white/25"
+                            className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-black/40 text-sm font-semibold text-white backdrop-blur-md hover:bg-black/55"
                         >
                             <RotateCcwIcon className="size-4" aria-hidden />
                             Watch again
                         </button>
-                        <FilmShareButton className="flex-1 justify-center bg-white/15 hover:bg-white/25" />
+                        <FilmShareButton className="flex-1 justify-center bg-black/40 hover:bg-black/55" />
                     </div>
                 </div>
             )}
