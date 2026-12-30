@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { ArrowRightIcon, RotateCcwIcon, Volume2Icon, XIcon } from "lucide-react";
+import { ArrowRightIcon, PlayIcon, RotateCcwIcon, Volume2Icon, XIcon } from "lucide-react";
 import { matchesMediaQuery } from "@/hooks/use-media-query";
 import { track } from "@/lib/analytics";
 import FilmShareButton from "./film-share-button";
-import { FILM_SOURCES, PORTRAIT_QUERY, type FilmCut } from "./film";
+import { FILM_DURATION_LABEL, FILM_OUTRO_START_SECONDS, FILM_SOURCES, PORTRAIT_QUERY, type FilmCut } from "./film";
 
 const PROGRESS_MARKS = [25, 50, 75];
 
@@ -39,7 +39,8 @@ function PlayerBody({ onClose }: { onClose: () => void }) {
     const videoRef = useRef<HTMLVideoElement>(null);
     const [cut] = useState<FilmCut>(() => (matchesMediaQuery(PORTRAIT_QUERY) ? "portrait" : "landscape"));
     const [needsSound, setNeedsSound] = useState(false);
-    const [ended, setEnded] = useState(false);
+    const [playBlocked, setPlayBlocked] = useState(false);
+    const [showEndScreen, setShowEndScreen] = useState(false);
     const source = FILM_SOURCES[cut];
     const report = useFilmReport(cut);
 
@@ -48,11 +49,16 @@ function PlayerBody({ onClose }: { onClose: () => void }) {
         if (!video) return;
         video.focus();
         // Browsers refuse sound without a recent tap, as on a shared link opened cold.
-        // Then the film plays silently and a button offers the sound.
+        // Then the film plays silently and a button offers the sound. Some in-app browsers
+        // (Messenger on Android) refuse even silent autoplay: then a large play button shows,
+        // so the still first frame never looks like the whole page.
         video.play().catch(() => {
             video.muted = true;
             setNeedsSound(true);
-            video.play().catch(() => undefined);
+            video.play().catch(() => {
+                setPlayBlocked(true);
+                track("film_autoplay_blocked");
+            });
         });
     }, []);
 
@@ -65,10 +71,19 @@ function PlayerBody({ onClose }: { onClose: () => void }) {
         void video.play();
     };
 
+    const playWithSound = () => {
+        const video = videoRef.current;
+        if (!video) return;
+        video.muted = false;
+        setNeedsSound(false);
+        setPlayBlocked(false);
+        void video.play();
+    };
+
     const watchAgain = () => {
         const video = videoRef.current;
         if (!video) return;
-        setEnded(false);
+        setShowEndScreen(false);
         video.currentTime = 0;
         track("film_replay");
         void video.play();
@@ -85,9 +100,12 @@ function PlayerBody({ onClose }: { onClose: () => void }) {
                 preload="auto"
                 tabIndex={-1}
                 className="h-full w-full object-contain outline-none"
-                onEnded={() => { setEnded(true); report.complete(); }}
-                onPlay={() => { setEnded(false); report.start(); }}
-                onTimeUpdate={(event) => report.progress(event.currentTarget)}
+                onEnded={() => { setShowEndScreen(true); report.complete(); }}
+                onPlay={() => { setPlayBlocked(false); report.start(); }}
+                onTimeUpdate={(event) => {
+                    report.progress(event.currentTarget);
+                    if (event.currentTarget.currentTime >= FILM_OUTRO_START_SECONDS) setShowEndScreen(true);
+                }}
                 onVolumeChange={(event) => {
                     if (event.currentTarget.muted) return;
                     setNeedsSound(false);
@@ -96,7 +114,7 @@ function PlayerBody({ onClose }: { onClose: () => void }) {
             />
 
             <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-end gap-2 bg-gradient-to-b from-black/40 to-transparent px-3 pb-6 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-5">
-                {!ended && <FilmShareButton className="pointer-events-auto" />}
+                {!showEndScreen && <FilmShareButton className="pointer-events-auto" />}
                 <DialogPrimitive.Close
                     aria-label="Close the film"
                     className="pointer-events-auto inline-flex size-11 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-md transition-colors hover:bg-black/70 focus-visible:outline-2 focus-visible:outline-white"
@@ -105,7 +123,19 @@ function PlayerBody({ onClose }: { onClose: () => void }) {
                 </DialogPrimitive.Close>
             </div>
 
-            {needsSound && !ended && (
+            {playBlocked && !showEndScreen && (
+                <button
+                    type="button"
+                    onClick={playWithSound}
+                    data-analytics="film_play_blocked"
+                    className="absolute left-1/2 top-1/2 inline-flex h-16 -translate-x-1/2 -translate-y-1/2 items-center gap-3 rounded-full bg-white px-7 text-lg font-semibold text-brand-ink shadow-xl"
+                >
+                    <PlayIcon className="size-6 fill-brand text-brand" aria-hidden />
+                    Play film · {FILM_DURATION_LABEL}
+                </button>
+            )}
+
+            {needsSound && !playBlocked && !showEndScreen && (
                 <button
                     type="button"
                     onClick={turnSoundOn}
@@ -116,7 +146,7 @@ function PlayerBody({ onClose }: { onClose: () => void }) {
                 </button>
             )}
 
-            {ended && (
+            {showEndScreen && (
                 // A tap anywhere but the buttons closes the film, as the close button does.
                 <div
                     className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/85 px-6 text-center"
@@ -124,13 +154,13 @@ function PlayerBody({ onClose }: { onClose: () => void }) {
                         if (!(event.target as Element).closest("a, button")) onClose();
                     }}
                 >
-                    <p className="mb-3 font-display text-2xl text-white sm:text-3xl">Try it with your own voice.</p>
+                    <p className="mb-3 font-display text-2xl text-white sm:text-3xl">Bring Olive to your chamber.</p>
                     <Link
-                        to="/try"
-                        data-analytics="try_film_end"
+                        to="/sign-in"
+                        data-analytics="register_film_end"
                         className="inline-flex h-12 w-full max-w-xs items-center justify-center gap-2 rounded-full bg-brand px-6 text-base font-semibold text-white hover:bg-brand-700"
                     >
-                        Try Olive, no account needed
+                        Register
                         <ArrowRightIcon className="size-5" aria-hidden />
                     </Link>
                     <div className="flex w-full max-w-xs gap-3">

@@ -3,6 +3,9 @@
 export type FilmCut = "landscape" | "portrait";
 
 export const FILM_DURATION_LABEL = "1:26";
+// Both cuts end on a 9-second green wipe and logo. The end screen with the next step appears
+// as that outro starts: most viewers leave once the product part is over.
+export const FILM_OUTRO_START_SECONDS = 77;
 export const FILM_PATH = "/film" as const;
 
 // Files carry a version in the name: Cloudflare and browsers cache /video for hours, so a new
