@@ -17,7 +17,7 @@ export default function AboutHero() {
                     </TextAnimate>
 
                     <p className="text-base sm:text-lg mt-5 opacity-80">
-                        Olive is ambient AI clinical intelligence for doctors. It listens to the consultation and drafts the prescription and clinical notes for the doctor to review. Now live in Bangladesh.
+                        Olive is an AI healthcare platform for doctors and patients. It turns the consultation into a prescription and clinical notes for the doctor to review, and keeps every prescription on the patient's phone. Now live in Bangladesh.
                     </p>
                 </div>
             </div>
