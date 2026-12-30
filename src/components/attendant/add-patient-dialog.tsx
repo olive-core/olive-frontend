@@ -16,6 +16,7 @@ import type { MultiStepFormSteps } from "@/types/shared";
 import { addToQueue } from "@/lib/attendant-queue";
 import { createPatient, dobFromAge, findSimilar, getPatient, linkPhone, lookupByPhone, type PatientSummary, type SimilarMatch } from "@/lib/patient";
 import { getAgeFromDOB, handleError } from "@/lib/utils";
+import { emptyPhone } from "@/lib/phone";
 
 type Step = "phone" | "pick" | "form" | "gate" | "confirm";
 
@@ -25,7 +26,6 @@ interface AddPatientDialogProps {
     onClose: () => void;
 }
 
-const emptyPhone = () => ["0", "1"].concat(Array(9).fill(""));
 
 const patientSchema = z.object({
     name: z.string().trim().min(1, "Name is required"),

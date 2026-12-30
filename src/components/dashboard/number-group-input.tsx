@@ -24,13 +24,12 @@ const isDigit = (char: string) => char >= "0" && char <= "9";
 // It is stripped before anything is stored, so it never becomes data.
 const SENTINEL = " ";
 
-// The fixed boxes already show "01", yet people paste or autofill the whole number
-// ("01712…", "+8801712…"). A full number is trimmed to the part after those boxes, so it can
-// never become "0101712…". Codes without fixed boxes (OTP) pass through untouched.
-function afterFixedPrefix(digits: string, prefix: string, inputLength: number): string {
-    if (!prefix || digits.length < inputLength) return digits;
-    const fullNumber = digits.slice(-inputLength);
-    return fullNumber.startsWith(prefix) ? fullNumber.slice(prefix.length) : digits;
+// A pasted or autofilled phone number often carries Bangladesh's country code ("+880 1712…").
+// Those two extra digits are dropped so the local number fills the boxes from 01.
+const COUNTRY_CODE = "88";
+function withoutCountryCode(digits: string, inputLength: number): string {
+    const hasCountryCode = digits.length === inputLength + COUNTRY_CODE.length && digits.startsWith(COUNTRY_CODE);
+    return hasCountryCode ? digits.slice(COUNTRY_CODE.length) : digits;
 }
 
 /**
@@ -44,7 +43,7 @@ function NumberGroupInput({
     onComplete = () => { },
     inputLength = 11,
     secondGroupStartIndex = 4,
-    dynamicValuesStartIndex = 2,
+    dynamicValuesStartIndex = 0,
     groupLabel = "Phone number",
     autoComplete,
     disabled = false,
@@ -52,10 +51,7 @@ function NumberGroupInput({
 
     const prefixLength = dynamicValuesStartIndex;        // count of fixed, non-editable cells (e.g. "01")
     const capacity = inputLength - prefixLength;          // number of editable cells
-    const fixedPrefix = numberInput.slice(0, prefixLength).join("");
     const cellRefs = useRef<Array<HTMLInputElement | null>>([]);
-    // How much of the fixed prefix the person has re-typed into the first empty box.
-    const retypedPrefixLength = useRef(0);
 
     useEffect(() => {
         focusCell(0);
@@ -88,20 +84,7 @@ function NumberGroupInput({
         });
     };
 
-    // Typing "0", "1" into the first box by habit re-types the "01" already shown: skip those
-    // keystrokes, so "01712…" typed in full still becomes 01712… and not 0101712….
-    const isRetypingPrefix = (editableIndex: number, digit: string) => {
-        const firstBoxEmpty = editableIndex === 0 && !isDigit(numberInput[prefixLength] ?? "");
-        if (firstBoxEmpty && digit === fixedPrefix[retypedPrefixLength.current]) {
-            retypedPrefixLength.current += 1;
-            return true;
-        }
-        retypedPrefixLength.current = 0;
-        return false;
-    };
-
     const handleType = (editableIndex: number, digit: string) => {
-        if (isRetypingPrefix(editableIndex, digit)) return focusCell(0);
         writeCell(prefixLength + editableIndex, digit);
         if (editableIndex + 1 < capacity) focusCell(editableIndex + 1);
     };
@@ -129,7 +112,7 @@ function NumberGroupInput({
     };
 
     const handleChange = (editableIndex: number, rawValue: string) => {
-        const digits = afterFixedPrefix(rawValue.replace(/\D/g, ""), fixedPrefix, inputLength);
+        const digits = withoutCountryCode(rawValue.replace(/\D/g, ""), inputLength);
         if (digits.length === 0) return handleDelete(editableIndex);
         if (digits.length >= 2) {
             // A full-length code always fills from the start; a shorter paste drops in here.
@@ -150,7 +133,6 @@ function NumberGroupInput({
 
     const handleReset = () => {
         setNumberInput((prev) => prev.map((char, i) => (i < prefixLength ? char : "")));
-        retypedPrefixLength.current = 0;
         focusCell(0);
     };
 

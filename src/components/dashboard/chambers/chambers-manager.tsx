@@ -24,8 +24,8 @@ import { padIsConfigured } from "@/lib/chamber-pad";
 import { chamberSectionId } from "@/stores/header-config-store";
 import HospitalSelect from "./hospital-select";
 import NewChamberForm from "./new-chamber-form";
+import { emptyPhone } from "@/lib/phone";
 
-const emptyPhone = () => ["0", "1"].concat(Array(9).fill(""));
 const isPhoneComplete = (phone: string[]) =>
     phone.length === 11 && phone.every((c) => c >= "0" && c <= "9");
 

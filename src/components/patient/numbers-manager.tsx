@@ -11,8 +11,8 @@ import { addNumber, listNumbers, removeNumber } from "@/lib/patient";
 import { handleError } from "@/lib/utils";
 import { useCountdown } from "@/hooks/use-countdown";
 import { OTP_LENGTH, OTP_VALIDITY_SECONDS, formatCountdown } from "@/constants/otp";
+import { emptyPhone } from "@/lib/phone";
 
-const emptyPhone = () => ["0", "1"].concat(Array(9).fill(""));
 const emptyOtp = () => Array(OTP_LENGTH).fill("");
 
 // Add or remove the numbers that can reach a patient. A new number must confirm an

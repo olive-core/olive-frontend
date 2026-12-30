@@ -14,6 +14,7 @@ import type { ShowContentStatus } from "@/types/patient";
 import { useAuthStore } from "@/stores/auth-store";
 import { withDoctorPrefix } from "@/lib/clinician";
 import DoctorQueuePanel from "./queue/doctor-queue-panel";
+import { emptyPhone } from "@/lib/phone";
 
 export default function WelcomeScreen() {
 
@@ -26,7 +27,7 @@ export default function WelcomeScreen() {
     const doctorName = withDoctorPrefix(clinician?.name ?? clinicianName);
 
     const [showContent, setShowContent] = useState<ShowContentStatus>({ status: "NOTHING" });
-    const [phoneNumber, setPhoneNumber] = useState<string[]>(["0", "1"].concat(Array(9).fill("")));
+    const [phoneNumber, setPhoneNumber] = useState<string[]>(emptyPhone);
     const [queueState, setQueueState] = useState({ ready: false, hasWaiting: false });
 
     // Wait until the queue is known before offering manual entry, then hide it
