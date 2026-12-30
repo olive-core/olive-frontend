@@ -113,7 +113,12 @@ export const useAuthStore = create<AuthStoreType>()(
             },
 
             sendOtp: async (phone: string) => {
-                await api.post<SendOtpResponse>(`/auth/send-otp`, { phone });
+                try {
+                    await api.post<SendOtpResponse>(`/auth/send-otp`, { phone });
+                } catch (error) {
+                    track("otp_send_failed");
+                    throw error;
+                }
                 set({ phoneNumber: phone });
                 track("otp_sent");
             },

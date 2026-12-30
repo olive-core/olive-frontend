@@ -14,8 +14,10 @@ import RoleSelector from "./role-selector";
 import AccountSelector from "./account-selector";
 import EarlyAccessForm from "./early-access-form";
 import api from "@/lib/axios";
+import { track } from "@/lib/analytics";
+import { isBangladeshiMobile } from "@/lib/phone";
 
-type ShowPanel = null | "accounts" | "role-select" | "early-access" | "doctor-form" | "patient-form" | "attendant-form" | "error";
+type ShowPanel = null | "accounts" | "role-select" | "early-access" | "doctor-form" | "patient-form" | "attendant-form" | "invalid-number" | "error";
 
 const ROLE_TO_PANEL: Record<'patient' | 'clinician' | 'attendant', ShowPanel> = {
     patient: "patient-form",
@@ -44,10 +46,18 @@ export default function SignInForm() {
             setShowPanel(null);
             return;
         }
+        const localNumber = phoneNumber.join("").trim();
         try {
             setIsChecking(true);
             setShowPanel(null);
-            const { exists } = await checkUser("+88".concat(phoneNumber.join("").trim()));
+            const { exists } = await checkUser("+88".concat(localNumber));
+            // A new number is checked before the invite code and forms, because the SMS service
+            // would reject a mistyped one only at the very end. Existing accounts always continue.
+            if (!exists && !isBangladeshiMobile(localNumber)) {
+                track("phone_number_invalid");
+                setShowPanel("invalid-number");
+                return;
+            }
             setShowPanel(exists ? "accounts" : "role-select");
         } catch (error) {
             console.error(error)
@@ -122,6 +132,12 @@ export default function SignInForm() {
 
             {showPanel === "attendant-form" && (
                 <CreateAttendantForm phoneNumber={phoneNumber} />
+            )}
+
+            {showPanel === "invalid-number" && (
+                <p role="alert" className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                    This doesn't look like a Bangladeshi mobile number. Check the digits after 01, for example 017XXXXXXXX.
+                </p>
             )}
 
             {showPanel === "error" && (
