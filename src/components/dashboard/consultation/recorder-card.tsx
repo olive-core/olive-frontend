@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { useRecordingSession } from "@/hooks/use-recording-session";
@@ -13,7 +13,8 @@ import { useRecorderMorph } from "./recorder-morph";
 // The full recorder on the consultation screen. It renders the shared recording session,
 // so leaving the page only hides this card — the microphone keeps running behind the
 // floating widget, which the card visibly folds into as the doctor navigates away.
-export default function RecorderCard() {
+// `footer` sits under the controls (the consultation screen puts the mode switch there).
+export default function RecorderCard({ footer }: { footer?: ReactNode }) {
     const { status, duration, registerInlineRecorder } = useRecordingSession();
     const { discardSession } = useRecordingSessionActions();
     const ref = useRecorderMorph<HTMLDivElement>("card");
@@ -50,6 +51,8 @@ export default function RecorderCard() {
                 </div>
 
                 <DiscardSessionDialog onConfirm={discardSession} />
+
+                {footer}
             </CardFooter>
         </Card>
     );

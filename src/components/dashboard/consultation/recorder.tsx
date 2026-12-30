@@ -3,6 +3,7 @@ import { useParams } from "@tanstack/react-router";
 
 import { useRecordingSession } from "@/hooks/use-recording-session";
 import RecorderCard from "./recorder-card";
+import AriseModeSwitch from "./arise-mode-switch";
 import { RecordingBusyElsewhereNotice, RecordingFinishedNotice } from "./recorder-notice";
 
 // The consultation screen's slot for the shared recording session: it starts the
@@ -19,5 +20,5 @@ export default function Recorder() {
     if (target && target.sessionId !== consultationId) return <RecordingBusyElsewhereNotice />;
     if (!target && hasFinished(consultationId)) return <RecordingFinishedNotice consultationId={consultationId} />;
 
-    return <RecorderCard />;
+    return <RecorderCard footer={<AriseModeSwitch />} />;
 }

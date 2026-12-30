@@ -23,6 +23,7 @@ export const TOUR_CHAPTERS: Record<TourChapterId, TourStep[]> = {
         { target: "recorder", title: "Olive is listening", text: "Talk to your patient as usual, in Bangla, English or both. No need to dictate." },
         { target: "recorder-pause", title: "Pause anytime", text: "Pause for a private moment, then resume. You can open other pages too; recording keeps going." },
         { target: "recorder-finish", title: "Finish & Prescribe", text: "When the consultation ends, tap here. Olive drafts the prescription and notes in seconds." },
+        { target: "arise-mode", title: "Scribe or Copilot", text: "Scribe writes only what you say. Copilot also suggests, when it's confident, so some visits get none. Switch anytime; it stays until you change it." },
         { target: "past-visits", title: "Past visits", text: "This patient's earlier prescriptions, for reference while you talk." },
     ],
     draft: [

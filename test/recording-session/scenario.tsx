@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 import RecordingSessionProvider from "@/components/dashboard/consultation/recording-session-provider";
 import FloatingRecorder from "@/components/dashboard/consultation/floating-recorder";
@@ -14,17 +15,21 @@ const PATIENT_ID = "patient-1";
 
 type Page = "consultation" | "elsewhere";
 let setPage: (page: Page) => void = () => {};
+// The app always has a query client; the recorder's mode switch reads the doctor's profile from it.
+const queryClient = new QueryClient();
 
 function DashboardHarness() {
     const [page, setPageState] = useState<Page>("consultation");
     setPage = setPageState;
     return (
-        <RecordingSessionProvider>
-            <div>
-                {page === "consultation" ? <Recorder /> : <div>Some other dashboard page</div>}
-                <FloatingRecorder />
-            </div>
-        </RecordingSessionProvider>
+        <QueryClientProvider client={queryClient}>
+            <RecordingSessionProvider>
+                <div>
+                    {page === "consultation" ? <Recorder /> : <div>Some other dashboard page</div>}
+                    <FloatingRecorder />
+                </div>
+            </RecordingSessionProvider>
+        </QueryClientProvider>
     );
 }
 
