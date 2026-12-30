@@ -18,6 +18,9 @@ export default function AboutContact() {
                 </p>
 
             </div>
+            <p className="mt-6 text-center text-xs text-slate-400">
+                Olive AI Private Limited · Incorporated in Bangladesh · Reg. No. C-208627/2026
+            </p>
         </section>
     );
 }

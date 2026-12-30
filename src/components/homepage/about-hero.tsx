@@ -17,7 +17,7 @@ export default function AboutHero() {
                     </TextAnimate>
 
                     <p className="text-base sm:text-lg mt-5 opacity-80">
-                        Olive AI is reimagining healthcare through artificial intelligence starting from Dhaka, built for the world.
+                        Olive is ambient AI clinical intelligence for doctors. It listens to the consultation and drafts the prescription and clinical notes for the doctor to review. Now live in Bangladesh.
                     </p>
                 </div>
             </div>

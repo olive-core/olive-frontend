@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 type TeamMember = {
     name: string;
     title: string;
+    background: string;
     photoSrc: string;
     linkedinUrl: string;
     isFounder?: boolean;
@@ -13,7 +14,8 @@ type TeamMember = {
 const team: TeamMember[] = [
     {
         name: "Asif Azad",
-        title: "Founder",
+        title: "Founder, Product & Distribution",
+        background: "AI Research Engineer, Ministry of Defense Health Services, Saudi Arabia · Lecturer, BRAC University",
         photoSrc: "/team/asif-azad.jpeg",
         linkedinUrl: "https://www.linkedin.com/in/asifazad2677/",
         isFounder: true,
@@ -21,14 +23,16 @@ const team: TeamMember[] = [
     },
     {
         name: "Md Sadik Hossain Shanto",
-        title: "Co-founder",
+        title: "Co-founder, AI & Backend Engineering",
+        background: "AI Research Engineer, Ministry of Defense Health Services, Saudi Arabia · Lecturer, BRAC University",
         photoSrc: "/team/md-sadik-hossain-shanto.jpeg",
         linkedinUrl: "https://www.linkedin.com/in/md-sadik-hossain-shanto/",
         desktopOrder: "md:order-1",
     },
     {
         name: "Mohaiminul Islam",
-        title: "Co-founder",
+        title: "Co-founder, Frontend Engineering",
+        background: "Sr. Software Engineer, Sysmodeler.ai",
         photoSrc: "/team/mohaiminul-islam.jpg",
         linkedinUrl: "https://www.linkedin.com/in/mohaimin1935/",
         desktopOrder: "md:order-3",
@@ -74,7 +78,8 @@ function TeamMemberCard({ member }: { member: TeamMember }) {
             </div>
             <h4 className="font-semibold text-lg text-slate-800 mt-5">{member.name}</h4>
             <div className="w-12 h-1 bg-primary opacity-40 mt-2"></div>
-            <p className="text-slate-600 mt-2">{member.title}</p>
+            <p className="text-slate-700 font-medium mt-2">{member.title}</p>
+            <p className="text-sm text-slate-500 mt-1 max-w-xs">{member.background}</p>
             <a
                 href={member.linkedinUrl}
                 target="_blank"
