@@ -15,6 +15,7 @@ import DemoEditor, { DemoDoctorInfo, DemoPatientInfo } from "./demo-editor";
 import { FullPrescriptionSkeleton } from "@/components/prescription/prescription-skeleton";
 import DeveloperPass from "./developer-pass";
 import SampleConversation from "./sample-conversation";
+import OpenInChromeHint from "./open-in-chrome-hint";
 import OliveLogo from "@/components/shared/olive-logo";
 import { track } from "@/lib/analytics";
 
@@ -129,6 +130,7 @@ export default function TryOlivePage() {
                 <div className="try-recorder-heading mb-3">
                     <h1 className="font-display text-xl sm:text-2xl">Try a fictional consultation</h1>
                     <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-950"><strong>This practice session is not saved.</strong> Refreshing or leaving this page clears it.</p>
+                    <OpenInChromeHint />
                 </div>
                 <div className="try-recorder-grid grid min-w-0 gap-3 md:h-[calc(100dvh-10rem)] md:min-h-[30rem] md:max-h-[48rem] md:grid-cols-2 md:grid-rows-[auto_minmax(0,1fr)]">
                     <Item variant="outline" data-tour="try-patient" className="try-patient-card min-w-0 bg-white p-3 sm:p-4">

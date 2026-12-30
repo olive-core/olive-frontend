@@ -1,6 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DEMO_MAX_SECONDS, recordingToWav, startDemo } from "@/lib/try-olive";
 import { track as trackEvent } from "@/lib/analytics";
+import { inAppBrowserName, isAndroid, isInAppBrowser } from "@/lib/in-app-browser";
+
+// Inside Messenger or Facebook there is often no microphone setting to change, so point to the
+// phone's real browser instead.
+function microphoneBlockedMessage(): string {
+    if (isInAppBrowser()) {
+        return `${inAppBrowserName()}'s browser blocked the microphone. Open this page in ${isAndroid() ? "Chrome" : "Safari"} and try again.`;
+    }
+    return "Microphone access was blocked. Allow it in your browser settings, then try again.";
+}
 
 export function useDemoRecorder() {
     const [status, setStatus] = useState<"idle" | "starting" | "recording" | "paused" | "preparing" | "ready">("idle");
@@ -99,7 +109,7 @@ export function useDemoRecorder() {
             const microphoneBlocked = cause instanceof DOMException && cause.name === "NotAllowedError";
             trackEvent(microphoneBlocked ? "try_microphone_blocked" : "try_recording_failed");
             setError(microphoneBlocked
-                ? "Microphone access was blocked. Allow it in your browser settings, then try again."
+                ? microphoneBlockedMessage()
                 : cause instanceof Error ? cause.message : "Couldn't start recording. Please try again.");
         }
     };
